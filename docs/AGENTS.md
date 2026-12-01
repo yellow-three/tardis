@@ -14,6 +14,9 @@ Kural tek cümlede: **her bilgi tek bir yerde yaşar, yaşam döngüsü yere gö
 | Uzun ömürlü roadmap kalemi (`R*`) | `docs/backlog.md` | **Satırı silme, durum + commit güncelle** |
 | Kalıcı kısıt, API/davranış gerçeği, "bunu yapma" kuralı | `docs/constraints.md` | **Asla "çözüldü" işaretleme, maddeyi güncelle** |
 | Geri dönüşü olmayan işlem + rollback/backup bilgisi | `docs/operations.md` | **Yedekler silinene kadar koru** |
+| İş planı, tasarım notu, karar taslağı | `docs/plans/<YYYY-MM-DD>-<konu>.md` | **Commit'lenir; bitince silinmez, başına durum satırı yazılır** |
+
+Planlar **repoda** yaşar. `.omo/` ya da başka bir gitignore'lu klasöre plan yazma: 2026-12-01'de `.omo/plans/` altındaki beş plan hiç commit edilmediği için kayboldu. Backlog satırı plana `docs/plans/...` bağlantısıyla işaret eder.
 
 Kararsızsan: bu bir *sonraki adım* mı, yoksa *her zaman doğru olan bir şey* mi? Sonraki adım → `notes.md`. Her zaman doğru → `constraints.md`.
 
@@ -63,7 +66,7 @@ Geri alınamayan işlemlerin rollback ve yedek bilgisi.
 
 - `docs/voyager-tam-arsastirma.md` — tam BREAD + Voyager araştırması
 - `docs/voyager-karsilastirma.md` — Voyager 1.x/2.x karşılaştırması
-- `.omo/plans/*.md` — iş planları ve karar taslakları
+- `docs/plans/*.md` — iş planları ve karar taslakları (eski `.omo/plans/` kayıp, bkz. yönlendirme tablosu)
 - `docs/EXAMPLE_BREAD.md`, `docs/PLUGIN_GUIDE.md`, `docs/LIVEWIRE_PAGE_ORGANIZATION.md`, `docs/DEMO_FLOW.md` — kullanım/şablon referansı
 
 ---
@@ -144,7 +147,7 @@ tests/
   Integration/   Tema manifest gibi uçtan uca
   Fixtures/      Test verisi (JSON BREAD tanımları)
 docs/            Bu rehber + yukarıdaki dört yaşam döngüsü dosyası
-.omo/plans/      İş planları
+docs/plans/      İş planları ve tasarım notları (commit'lenir)
 ```
 
 Host entegrasyonu **paketin içine değil, host'a** aittir: Tardis kendi tablolarını `tardis_*` ön ekiyle açar, host kendi tablosunu kendi yönetir. Ayrıntı: `docs/constraints.md` → Permissions.
