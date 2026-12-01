@@ -13,7 +13,7 @@ use Tardis\Bread\Sources\JsonBreadSource;
 class BreadImportLegacyCommand extends Command
 {
     /**
-     * The pre-0.2 name keeps working until 0.3.
+     * The pre-0.2 name keeps working until 2.0.
      *
      * @var list<string>
      */

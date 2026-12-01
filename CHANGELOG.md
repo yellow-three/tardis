@@ -4,6 +4,9 @@ All notable changes to this package. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+### Fixed
+- Deprecation notices, docblocks and `UPGRADE.md` said the pre-0.2 class, command and config names would be removed in 0.3. They shipped in 1.0, so they keep working until 2.0 and the notices now say so.
+
 ## [1.0.0] - 2026-11-26
 
 First stable release. Everything since 0.1.0:
