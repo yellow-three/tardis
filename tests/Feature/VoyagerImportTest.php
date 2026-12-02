@@ -167,8 +167,7 @@ test('a dry run reports and writes nothing', function () {
 test('data types become BREAD definitions, with unmapped fields reported', function () {
     $this->artisan('tardis:import:voyager', ['--connection' => 'voyager', '--only' => ['bread']])
         ->expectsOutputToContain('fake_widget')
-        ->expectsOutputToContain('[array] cast')
-        ->expectsOutputToContain('[gallery] as JSON text')
+        ->expectsOutputToContain('[gallery] as JSON text; add an [array] cast')
         ->assertSuccessful();
 
     $posts = app(BreadManager::class)->find('posts');
