@@ -10,7 +10,7 @@ Voyager eşitlik listesini tutan iki plan (`voyager-transfer.md` → R9, `voyage
 
 - Kaynaklar: Voyager 1.7 ve 2.x kaynak kopyaları (`research/voyager-1.7`, `research/voyager-2.x`; git'te değil, `.gitignore`), resmi belgeler (`research/voyager-1x-docs`, `research/voyager-2x-docs`) ve Tardis `master` + `docs/plan-1.1`.
 - İki bağımsız ilk tarama yapıldı: omo (`custom-freellmapi/auto`, 155 satır) ve opencode (`opencode/beam-free`, 233 satır; `big-pickle` ve `deepseek-v4.1-flash-free` ücretsiz sınıra takıldı). İki tarama, "eksik" listelerinde neredeyse hiç örtüşmedi.
-- **Her "yok" ve "kısmi" iddiası Claude tarafından koddan tek tek kontrol edildi.** Yanlış çıkanlar aşağıda ayrı tabloda; ham taramalar commit'lenmedi, çünkü ikisi de yanlış iddialar içeriyordu.
+- **Düzeltme (2026-12-02):** ilk sürüm "her iddia tek tek kontrol edildi" diyordu; bu doğru değildi. Öne çıkan eksikler koddan kontrol edildi, opencode belgesinin "kısmi/yok" satırları ise sonradan okundu. "Var" denen satırlar tek tek kontrol edilmedi. Ham taramalar commit'lenmedi, çünkü ikisi de yanlış iddialar içeriyor.
 
 ## Özet
 
@@ -31,6 +31,13 @@ Doğrulanmış eksikler dar bir kümeye iniyor: Voyager içe aktarıcısının a
 | R75 | **Medya ekranında etkileşimli kırpma** | `voyager-1.7/resources/views/media/manager.blade.php` (cropper) | `src/Media/ImageProcessor.php` yalnızca tanımlı küçük resimleri kırpıyor; medya ekranında kırpma aracı yok | P2 | M |
 | R76 | **`DynamicInput` ya bağlansın ya kaldırılsın (2.0)** | `voyager-2.x` plugin tercih formu | `src/Formfields/DynamicInput.php` var ama hiçbir yerde kullanılmıyor (yalnızca `LegacyNames` eski adı) | P2 | S |
 | R77 | **Koordinat alanında harita seçici** (isteğe bağlı, varsayılanı dış servissiz: Leaflet/OSM gibi; Google anahtarı config ile) | `voyager-1.7/resources/views/formfields/coordinates.blade.php:19` (Google Maps) | `resources/views/formfields/coordinates.blade.php`: iki sayı kutusu (lat/lng) | P2 | M |
+
+**Henüz R numarası verilmemiş, karar bekleyen iki eksik** (ilk sürümde yanlışlıkla "iddia yanlış" denmişti):
+
+- **Ayarları dile göre yazma:** V2 `Settings::set($key, $value, $locale)`. Tardis'te `Setting::$translatable` okunuyor ve ekranda rozet var, ama `SettingsManager::set()` dil parametresi almıyor.
+- **Plugin güncelleme denetimi:** V2 `resources/assets/components/Plugins.vue` (`checkUpdates`). Tardis'te yok.
+
+R74 notu: `docs/MIGRATING_FROM_VOYAGER.md` bugünkü yolu (`Storage::url` + `ImageField::thumbnailPath()`) anlatıyor; eksik olan yalnızca kısa yardımcı.
 
 ## Bilerek alınmayanlar ve sonraya kalanlar
 
@@ -56,12 +63,10 @@ Ajanların "yok/kısmi" dediği ama kodda olan maddeler, tekrar sorulmasın diye
 | BREAD yetkisi üretiliyor ama kontrol edilmiyor | Bütün BREAD sayfaları (`resources/views/livewire/pages/bread/{index,create,edit,read,order,manage}`) ve API (`src/Http/Middleware/ApiAccess.php`) kontrol ediyor |
 | Lifecycle'da `browse`/`read`/`edit`/`update($old)` yok | `src/Formfields/Formfield.php:174-247` |
 | "Tüm diller / aktif dil" doğrulama modu yok | `validation_mode` (`src/Bread/FieldValidationRules.php:171`, `config/tardis.php`) |
-| Ayarlarda çok dillilik yok | `Setting::$translatable` (`src/Settings/Setting.php:22`), Settings ekranında rozetli |
 | Plugin ayar ekranı yok | `Provider\SettingsComponent`, Plugins ekranı (`plugins.blade.php:70`) |
 | Plugin sürümü `InstalledVersions` ile okunmuyor | `src/TardisManager.php:139-140` |
 | Database ekranı migration yazmıyor | `src/Database/MigrationWriter.php`, `tardis.database.migrations.mode` (R52) |
 | Builder'da scope seçimi yok | `bread-builder.php:129` (`$scope`) |
 | `FilterLayouts` var | Yok; R59'da açık |
 | Voyager'da CSV dışa/içe aktarma vardı | İki sürümde de yok (Tardis'e R46 ile geldi) |
-| Plugin güncelleme denetimi (V2) | V2 `Manager/Plugins.php` içinde yok |
 | `multiple_images` yalnızca "kısmi" | İçe aktarıcı bu tipi atlıyor → R69 |

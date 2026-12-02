@@ -7,4 +7,4 @@
 - Backlog satırı plana bu klasördeki yoluyla bağlanır; plan bitince silinmez, durumu güncellenir.
 - `docs/` paketin dağıtım arşivine girmez (`.gitattributes` → `export-ignore`).
 
-Neden: 2026-12-01'de gitignore'lu `.omo/plans/` altındaki beş plan (R9, R12, R13, R14, R16) hiç commit edilmediği için kayboldu.
+Neden: 2026-12-01'de gitignore'lu `.omo/plans/` altındaki beş plan (R9, R12, R13, R14, R16) hiç commit edilmediği için kayboldu. Silen işlem: 2026-11-27'de omo'yu kaldıran bir opencode oturumu proje kökündeki `.omo/`'yu da sildi.
