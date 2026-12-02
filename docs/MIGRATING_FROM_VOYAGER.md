@@ -28,11 +28,12 @@ Read the report, then run it without `--dry-run`. `--only=bread,menus,settings,r
 
 **Relation method names.** Voyager does not record the method name of a `hasOne`, `hasMany` or `belongsToMany` relationship. The import uses the usual name (`categories` for `belongsToMany` to `Category`) and lists every one in the report. Open the BREAD in the builder and correct `relation` where your model calls it something else. `belongsTo` relationships become a `belongs_to` field on the foreign key column and need no check.
 
+**Several values.** `multiple_images` becomes a `media_picker` field limited to images, and `multiple_checkbox` becomes `select_multiple` with its options. Voyager stores both as JSON text, so add an `array` cast for each of those columns on the model (also for a native `select_multiple`). Without the cast the edit form treats the whole JSON string as one value and saving writes a list into a text column. The report names every field that needs it; the model is not changed for you.
+
 **Unmapped items.** The report lists everything that has no Tardis equivalent:
 
 | Voyager | In Tardis |
 |---|---|
-| `multiple_images` field | a `media_picker` field (several files from the media library), or `has_many` to an images table |
 | image thumbnail by `scale` | a box of the same width; adjust `thumbnails` if you need the exact percentage |
 | `morphTo` / `morphMany` relationships | not supported as fields; show them with a custom field type or a replaced screen |
 | `browse_hooks`, `browse_compass` permissions | no hooks; `view system` covers the diagnostics |
