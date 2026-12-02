@@ -9,6 +9,8 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Schema;
 use Tardis\Auth\Abilities;
 use Tardis\Bread\BreadManager;
+use Tardis\Formfields\FormfieldManager;
+use Tardis\Formfields\Types\SelectMultipleField;
 use Tardis\Import\Voyager\FieldMapper;
 use Tardis\Import\Voyager\PermissionMapper;
 use Tardis\Menu\SiteMenuStore;
@@ -23,6 +25,13 @@ class VoyagerImportPost extends Model
 class VoyagerImportCategory extends Model
 {
     protected $table = 'categories';
+}
+
+class VoyagerImportSelection extends Model
+{
+    protected $table = 'selections';
+
+    protected $casts = ['value' => 'array'];
 }
 
 /**
@@ -100,6 +109,8 @@ function seedVoyager(): void
         ['data_type_id' => 1, 'field' => 'gallery', 'type' => 'multiple_images', 'display_name' => 'Gallery', 'required' => false, 'details' => null, 'order' => 6],
         ['data_type_id' => 1, 'field' => 'category_id', 'type' => 'number', 'display_name' => 'Category', 'required' => false, 'details' => null, 'order' => 1],
         ['data_type_id' => 1, 'field' => 'post_belongsto_category_relationship', 'type' => 'relationship', 'display_name' => 'Category', 'required' => false, 'details' => json_encode(['model' => VoyagerImportCategory::class, 'table' => 'categories', 'type' => 'belongsTo', 'column' => 'category_id', 'key' => 'id', 'label' => 'name']), 'order' => 7],
+        ['data_type_id' => 1, 'field' => 'topics', 'type' => 'multiple_checkbox', 'display_name' => 'Topics', 'required' => false, 'details' => json_encode(['options' => ['a' => 'Alpha', 'b' => 'Beta']]), 'order' => 8],
+        ['data_type_id' => 1, 'field' => 'legacy_widget', 'type' => 'fake_widget', 'display_name' => 'Legacy Widget', 'required' => false, 'details' => null, 'order' => 9],
     ]);
     $db->table('menus')->insert([['id' => 1, 'name' => 'admin'], ['id' => 2, 'name' => 'main']]);
     $db->table('menu_items')->insert([
@@ -113,6 +124,7 @@ function seedVoyager(): void
         ['key' => 'site.title', 'display_name' => 'Site Title', 'value' => 'My Site', 'type' => 'text', 'group' => 'Site', 'details' => ''],
         ['key' => 'site.layout', 'display_name' => 'Layout', 'value' => 'wide', 'type' => 'select_dropdown', 'group' => 'Site', 'details' => json_encode(['options' => ['wide' => 'Wide', 'boxed' => 'Boxed']])],
         ['key' => 'admin.bg_image', 'display_name' => 'Background', 'value' => '', 'type' => 'image', 'group' => 'Admin', 'details' => ''],
+        ['key' => 'site.notes', 'display_name' => 'Notes', 'value' => '# Hello', 'type' => 'markdown_editor', 'group' => 'Site', 'details' => ''],
     ]);
     $db->table('roles')->insert([['id' => 1, 'name' => 'admin', 'display_name' => 'Administrator'], ['id' => 2, 'name' => 'user', 'display_name' => 'Normal User']]);
     $db->table('permissions')->insert([
@@ -154,7 +166,9 @@ test('a dry run reports and writes nothing', function () {
 
 test('data types become BREAD definitions, with unmapped fields reported', function () {
     $this->artisan('tardis:import:voyager', ['--connection' => 'voyager', '--only' => ['bread']])
-        ->expectsOutputToContain('gallery')
+        ->expectsOutputToContain('fake_widget')
+        ->expectsOutputToContain('[array] cast')
+        ->expectsOutputToContain('[gallery] as JSON text')
         ->assertSuccessful();
 
     $posts = app(BreadManager::class)->find('posts');
@@ -163,13 +177,34 @@ test('data types become BREAD definitions, with unmapped fields reported', funct
     expect($posts->orderColumn)->toBe('position')
         ->and($posts->orderDirection)->toBe('desc')
         ->and($posts->searchKey)->toBe('title')
-        ->and($fields->keys()->all())->toBe(['category_id', 'title', 'body', 'status', 'image'])
+        ->and($fields->keys()->all())->toBe(['category_id', 'title', 'body', 'status', 'image', 'gallery', 'topics'])
         ->and($fields['category_id'])->toMatchArray(['type' => 'belongs_to', 'model' => VoyagerImportCategory::class, 'label_column' => 'name'])
         ->and($fields['title']['validation'])->toBe(['required', 'max:120'])
         ->and($fields['body']['type'])->toBe('rich_text')
         ->and($fields['status'])->toMatchArray(['type' => 'select', 'default' => 'draft', 'options' => ['draft' => 'Draft', 'published' => 'Published']])
         ->and($fields['image'])->toMatchArray(['type' => 'image', 'quality' => 70, 'thumbnails' => [['name' => 'cropped', 'width' => '300', 'height' => '250', 'crop' => true]]])
+        ->and($fields['gallery'])->toMatchArray(['type' => 'media_picker', 'mimes' => ['image/*'], 'max' => 100])
+        ->and($fields['topics'])->toMatchArray(['type' => 'select_multiple', 'options' => ['a' => 'Alpha', 'b' => 'Beta']])
         ->and(app(BreadManager::class)->has('users'))->toBeFalse();
+});
+
+test('multiple images become a media picker that accepts several files', function () {
+    $this->artisan('tardis:import:voyager', ['--connection' => 'voyager', '--only' => ['bread']])->assertSuccessful();
+
+    $fields = collect(app(BreadManager::class)->find('posts')->fields)->keyBy('name');
+    $field = app(FormfieldManager::class)->fields([$fields['gallery']])[0];
+
+    expect($field->viewData()['multiple'])->toBeTrue()
+        ->and(array_key_exists('min', $fields['gallery']))->toBeFalse();
+});
+
+test('a JSON text column with an array cast reaches select multiple as its values', function () {
+    $model = new VoyagerImportSelection;
+    // What the database row holds; the array cast decodes it on read.
+    $model->setRawAttributes(['value' => '{"a":"a","b":"b"}']);
+
+    expect($model->value)->toBe(['a' => 'a', 'b' => 'b'])
+        ->and((new SelectMultipleField('value'))->edit($model->value))->toBe(['a', 'b']);
 });
 
 test('an existing BREAD is kept unless forced', function () {
@@ -197,7 +232,8 @@ test('settings are created with their group, type and options', function () {
     expect($settings->get('site.title'))->toBe('My Site')
         ->and($settings->findByKey('site.layout')->type)->toBe('select')
         ->and($settings->findByKey('site.layout')->options)->toBe(['wide' => 'Wide', 'boxed' => 'Boxed'])
-        ->and($settings->findByKey('admin.bg_image')->type)->toBe('image');
+        ->and($settings->findByKey('admin.bg_image')->type)->toBe('image')
+        ->and($settings->findByKey('site.notes'))->toMatchArray(['type' => 'textarea', 'value' => '# Hello']);
 });
 
 test('roles, their permissions and user assignments are imported', function () {

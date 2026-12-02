@@ -246,9 +246,9 @@
                                             @elseif (! empty($field['translatable']))
                                                 {{ \Tardis\Support\Translation::value($value, $field['locales'] ?? null) }}
                                             @elseif ($browseField = ($this->formfields[$fieldName] ?? null))
-                                                {{ $browseField->browse($value) ?? '-' }}
+                                                {{ \Tardis\Formfields\Formfield::text($browseField->browse($value)) ?? '-' }}
                                             @else
-                                                {{ $value ?? '-' }}
+                                                {{ \Tardis\Formfields\Formfield::text($value) ?? '-' }}
                                             @endif
                                         @endif
                                     </td>

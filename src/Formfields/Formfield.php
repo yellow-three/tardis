@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tardis\Formfields;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Arr;
 use Tardis\Assets\Asset;
 use Tardis\Support\Translation;
 
@@ -163,6 +164,22 @@ abstract class Formfield
         }
 
         return $normalized;
+    }
+
+    /**
+     * A displayed value as something a view can print: a list (several images,
+     * several choices, repeater rows) becomes comma-separated text, because
+     * echoing an array in Blade is a fatal error. An empty list is null.
+     */
+    public static function text(mixed $value): mixed
+    {
+        if (! is_array($value)) {
+            return $value;
+        }
+
+        $items = array_filter(Arr::flatten($value), fn (mixed $item): bool => is_scalar($item) && $item !== '');
+
+        return $items === [] ? null : implode(', ', $items);
     }
 
     /**

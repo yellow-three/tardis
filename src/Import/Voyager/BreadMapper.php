@@ -14,6 +14,9 @@ final class BreadMapper
     /** @var list<string> problems found by the last map() call */
     public array $problems = [];
 
+    /** @var list<string> model changes the mapped fields need, such as casts */
+    public array $notes = [];
+
     public function __construct(private readonly FieldMapper $fields = new FieldMapper) {}
 
     /**
@@ -24,6 +27,7 @@ final class BreadMapper
     public function map(array $type, array $rows): ?array
     {
         $this->problems = [];
+        $this->notes = [];
         $slug = (string) ($type['slug'] ?? '');
         $details = is_array($type['details'] ?? null) ? $type['details'] : [];
 
@@ -48,6 +52,10 @@ final class BreadMapper
 
             if (in_array($field['type'], ['has_one', 'has_many', 'belongs_to_many'], true)) {
                 $this->problems[] = "Field [{$field['name']}]: check that the model has a [{$field['relation']}] relation method; Voyager does not record its name.";
+            }
+
+            if ($this->fields->note !== null) {
+                $this->notes[] = $this->fields->note;
             }
 
             // A relationship row replaces the plain foreign key row Voyager

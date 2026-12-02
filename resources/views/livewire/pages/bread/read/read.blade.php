@@ -63,7 +63,7 @@
                         @endif
                     </div>
                     <div class="mt-1 text-base font-medium">
-                        {{ $value }}
+                        {{ \Tardis\Formfields\Formfield::text($value) ?? '-' }}
                         @if ($valueLocale)
                             <span class="badge badge-warning badge-sm uppercase" title="{{ __('tardis::bread.fallback_locale', ['locale' => $valueLocale]) }}">{{ $valueLocale }}</span>
                         @endif
