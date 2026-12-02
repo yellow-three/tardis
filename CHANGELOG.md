@@ -4,6 +4,8 @@ All notable changes to this package. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-03
+
 ### Fixed
 - `tardis:import:voyager` maps `multiple_images` to `media_picker` and `multiple_checkbox` to `select_multiple`, imports `markdown_editor` settings as textareas, and reports the array casts those JSON-backed columns need.
 - The BREAD list and detail screens no longer crash on a value that is a list (`select_multiple`, `media_picker`, `simple_array`, `repeater`); it is shown as comma-separated text.
