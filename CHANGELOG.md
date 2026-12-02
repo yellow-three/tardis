@@ -7,6 +7,7 @@ All notable changes to this package. The format follows [Keep a Changelog](https
 ### Fixed
 - `tardis:import:voyager` maps `multiple_images` to `media_picker` and `multiple_checkbox` to `select_multiple`, imports `markdown_editor` settings as textareas, and reports the array casts those JSON-backed columns need.
 - The BREAD list and detail screens no longer crash on a value that is a list (`select_multiple`, `media_picker`, `simple_array`, `repeater`); it is shown as comma-separated text.
+- Deprecation notices, docblocks and `UPGRADE.md` said the pre-0.2 class, command and config names would be removed in 0.3. They shipped in 1.0, so they keep working until 2.0 and the notices now say so (#90).
 
 ## [1.0.0] - 2026-11-26
 
