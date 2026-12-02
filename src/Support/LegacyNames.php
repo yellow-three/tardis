@@ -32,14 +32,18 @@ use Tardis\TardisManager;
 use Tardis\Theme\ThemeManager;
 
 /**
- * Class names from before the phase 10c renaming, kept working for one minor
- * release. An old name is bound to its new class only when something asks for
- * it, and asking logs a deprecation; nothing is loaded up front.
+ * Class names from before the phase 10c renaming. They shipped in 1.0, so they
+ * keep working for the whole 1.x line: removing them is a breaking change. An
+ * old name is bound to its new class only when something asks for it, and
+ * asking logs a deprecation; nothing is loaded up front.
  *
- * Remove in 0.3 together with src/legacy-aliases.php.
+ * Remove in 2.0 together with src/legacy-aliases.php.
  */
 final class LegacyNames
 {
+    /** The major release that drops the old class, command and config names. */
+    public const REMOVED_IN = '2.0';
+
     /** Old class name => new class name. */
     public const MAP = [
         'Tardis\\Auth\\TardisAuthorizationPlugin' => RoleAuthorizationPlugin::class,
@@ -100,6 +104,11 @@ final class LegacyNames
         return self::route($route).($params === null ? '' : ':'.$params);
     }
 
+    public static function deprecation(string $old, string $new): string
+    {
+        return sprintf('%s is deprecated, use %s instead (removed in Tardis %s).', $old, $new, self::REMOVED_IN);
+    }
+
     public static function autoload(string $class): void
     {
         $target = self::MAP[$class] ?? null;
@@ -108,7 +117,7 @@ final class LegacyNames
             return;
         }
 
-        @trigger_error(sprintf('%s is deprecated, use %s instead (removed in Tardis 0.3).', $class, $target), E_USER_DEPRECATED);
+        @trigger_error(self::deprecation($class, $target), E_USER_DEPRECATED);
 
         class_alias($target, $class);
     }

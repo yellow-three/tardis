@@ -9,6 +9,7 @@ use Tardis\Menu\MenuOverlay;
 use Tardis\Plugins\PluginManager;
 use Tardis\Support\LegacyNames;
 use Tardis\TardisManager;
+use Tardis\TardisServiceProvider;
 
 test('every pre-0.2 class name still resolves to its new class', function () {
     foreach (LegacyNames::MAP as $old => $new) {
@@ -59,4 +60,38 @@ test('a menu item or overlay entry saved under an old route name keeps working',
     } finally {
         @unlink($path);
     }
+});
+
+test('the old names are deprecated until 2.0, not a 0.x release that will never come', function () {
+    expect(LegacyNames::REMOVED_IN)->toBe('2.0')
+        ->and(LegacyNames::deprecation('Tardis\Tardis', TardisManager::class))
+        ->toBe('Tardis\Tardis is deprecated, use Tardis\TardisManager instead (removed in Tardis 2.0).');
+});
+
+test('a published pre-0.2 config file is deprecated until 2.0', function () {
+    config()->set('tardis-icons', ['default' => 'heroicon-o-star']);
+    $messages = [];
+    set_error_handler(function (int $level, string $message) use (&$messages): bool {
+        $messages[] = $message;
+
+        return true;
+    }, E_USER_DEPRECATED);
+
+    try {
+        $provider = app()->getProvider(TardisServiceProvider::class);
+        (new ReflectionMethod($provider, 'mergeLegacyConfig'))->invoke($provider);
+    } finally {
+        restore_error_handler();
+    }
+
+    expect($messages)->toBe(['config/tardis-icons.php is deprecated, move its keys to "tardis.icons" in config/tardis.php (removed in Tardis 2.0).']);
+});
+
+test('no shipped code or upgrade guide still promises removal in 0.3', function () {
+    $files = collect(File::allFiles(__DIR__.'/../../src'))->map->getRealPath()
+        ->push(realpath(__DIR__.'/../../UPGRADE.md'));
+
+    $offenders = $files->filter(fn (string $path) => preg_match('/(until|in|removed in Tardis) 0\.3\b/', (string) file_get_contents($path)))->values()->all();
+
+    expect($offenders)->toBe([]);
 });

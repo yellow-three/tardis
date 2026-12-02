@@ -170,7 +170,7 @@ To keep the old, looser behaviour set `tardis.translation.validation` to `'activ
 
 ## Faz 10c — renamed classes, commands and routes (0.2)
 
-The old class and command names keep working until 0.3 and log a deprecation when used; update your code while they do. Route names have no aliases: update `route()` calls and `routeIs()` checks.
+The old class and command names keep working until 2.0 and log a deprecation when used; update your code while they do. Route names have no aliases: update `route()` calls and `routeIs()` checks.
 
 ### Classes
 
@@ -224,7 +224,7 @@ A BREAD override route is named after the new action name (`tardis.bread.create.
 
 ## Faz 10c — config root, table name, spelling (0.2)
 
-- `config('tardis-media.*')` → `config('tardis.media.*')` and `config('tardis-icons.*')` → `config('tardis.icons.*')`. Both are sections of `config/tardis.php`, published with `--tag=tardis-config`; the `tardis-media-config` and `tardis-icons-config` tags are gone. A published `config/tardis-media.php` or `config/tardis-icons.php` is still applied over the new keys until 0.3 (with a deprecation notice): move its keys into `config/tardis.php` and delete it. If you published an older `config/tardis.php`, add the `media` and `icons` sections from the package file.
+- `config('tardis-media.*')` → `config('tardis.media.*')` and `config('tardis-icons.*')` → `config('tardis.icons.*')`. Both are sections of `config/tardis.php`, published with `--tag=tardis-config`; the `tardis-media-config` and `tardis-icons-config` tags are gone. A published `config/tardis-media.php` or `config/tardis-icons.php` is still applied over the new keys until 2.0 (with a deprecation notice): move its keys into `config/tardis.php` and delete it. If you published an older `config/tardis.php`, add the `media` and `icons` sections from the package file.
 - `php artisan migrate` renames the `activity_logs` table to `tardis_activity_logs` (rows are kept). Update raw queries against the old name; `Tardis\Models\ActivityLog::TABLE` holds the new one.
 - Text uses the spelling "Tardis" (was "TARDIS" in places). If you published the translation files, update `shell.name`, `shell.admin` and `shell.footer`. The stored `admin.title` setting keeps whatever value you saved.
 

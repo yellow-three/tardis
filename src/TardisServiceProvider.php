@@ -238,7 +238,7 @@ class TardisServiceProvider extends ServiceProvider
     /**
      * Before 0.2 the media and icon settings had their own config roots
      * (config/tardis.media.php, config/tardis.icons.php). A host that
-     * published them keeps its values until 0.3: they are laid over
+     * published them keeps its values until 2.0: they are laid over
      * tardis.media / tardis.icons, with a deprecation notice.
      */
     protected function mergeLegacyConfig(): void
@@ -252,7 +252,7 @@ class TardisServiceProvider extends ServiceProvider
                 continue;
             }
 
-            @trigger_error(sprintf('config/%s.php is deprecated, move its keys to "%s" in config/tardis.php (removed in Tardis 0.3).', $old, $new), E_USER_DEPRECATED);
+            @trigger_error(sprintf('config/%s.php is deprecated, move its keys to "%s" in config/tardis.php (removed in Tardis %s).', $old, $new, LegacyNames::REMOVED_IN), E_USER_DEPRECATED);
 
             $config->set($new, array_replace_recursive((array) $config->get($new, []), $legacy));
         }
