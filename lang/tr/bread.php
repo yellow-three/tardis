@@ -23,6 +23,7 @@ return [
     'longitude' => 'Boylam',
     'add_row' => 'Satır ekle',
     'remove_row' => 'Satırı kaldır',
+    'row_number' => 'Satır :row',
     'add_a_new_record_to_this_78a2' => 'Bu BREAD kaynağına yeni bir kayıt ekleyin.',
     'relation_none' => 'Hiçbiri',
     'no_matches_found' => 'Eşleşme bulunamadı.',

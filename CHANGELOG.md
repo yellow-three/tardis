@@ -4,6 +4,9 @@ All notable changes to this package. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+### Added
+- Rules for the rows of `repeater` and `has_many` fields: each entry in `fields` takes its own `validation`, `validation_add` or `validation_edit`. The panel form and the JSON API apply them, and the form shows the row number next to the error. Rules already written there were ignored until now (R70).
+
 ## [1.0.1] - 2026-12-03
 
 ### Fixed

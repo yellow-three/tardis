@@ -56,6 +56,14 @@ class FieldValidationRules
             // when edited.
             $field = static::withContext($field, $context);
 
+            $rows = static::rowRules($field, $context);
+
+            if ($rows !== []) {
+                static::addRowRules($rules, $field, $name, $rows, $form, $activeLocale);
+
+                continue;
+            }
+
             if (static::hasElementRules($field)) {
                 static::addElementRules($rules, $field, $name, $form, $activeLocale);
 
@@ -135,6 +143,124 @@ class FieldValidationRules
 
         $rules['form.'.$name] = static::arrayContainer($field);
         $rules['form.'.$name.'.*'] = $elements;
+    }
+
+    /**
+     * The rules each sub-field of a row declares, keyed by sub-field name.
+     * Empty for a field that holds no rows or declares no rules for them.
+     *
+     * @param  array<string, mixed>  $field
+     * @return array<string, array<int, string>>
+     */
+    protected static function rowRules(array $field, string $context): array
+    {
+        $type = $field['type'] ?? null;
+
+        if (! in_array($type, ['repeater', 'has_many'], true) || ! is_array($field['fields'] ?? null)) {
+            return [];
+        }
+
+        $names = [];
+        $declared = [];
+
+        foreach ($field['fields'] as $subfield) {
+            $name = is_array($subfield) ? ($subfield['name'] ?? null) : $subfield;
+
+            if (! is_string($name) || $name === '') {
+                continue;
+            }
+
+            $names[] = $name;
+
+            if (is_array($subfield)) {
+                $declared[$name] = static::normalise(static::withContext($subfield, $context)['validation'] ?? []);
+            }
+        }
+
+        $rules = [];
+
+        foreach ($declared as $name => $list) {
+            if (array_diff($list, ['nullable']) === []) {
+                continue;
+            }
+
+            $rules[$name] = match (true) {
+                ! in_array('required', $list, true) => static::makeNullable($list),
+                // The repeater drops a blank row when it saves, so "required"
+                // only counts in a row where another sub-field has a value.
+                $type === 'repeater' => static::requiredInFilledRow($list, array_diff($names, [$name])),
+                default => $list,
+            };
+        }
+
+        return $rules;
+    }
+
+    /**
+     * "required" as "required when a sibling is filled". The siblings are left
+     * as bare names here; addRowRules() knows the path they live under.
+     *
+     * @param  array<int, string>  $list
+     * @param  array<int, string>  $siblings
+     * @return array<int, string>
+     */
+    protected static function requiredInFilledRow(array $list, array $siblings): array
+    {
+        $nullable = static::makeNullable($list);
+
+        return $siblings === [] ? $nullable : ['required_with:'.implode(',', $siblings), ...$nullable];
+    }
+
+    /**
+     * Validate the list itself, that each row is an array, and each sub-field
+     * of each row ("form.name.*.sub").
+     *
+     * @param  array<string, array<int, string>>  $rules
+     * @param  array<string, mixed>  $field
+     * @param  array<string, array<int, string>>  $rows
+     * @param  array<string, mixed>  $form
+     */
+    protected static function addRowRules(array &$rules, array $field, string $name, array $rows, array $form, ?string $activeLocale): void
+    {
+        $paths = ['form.'.$name => $form[$name] ?? null];
+
+        if (static::isTranslatable($field)) {
+            $rules['form.'.$name] = static::container($field);
+            $paths = [];
+
+            foreach (static::validatedLocales($field, $activeLocale) as $locale) {
+                $paths['form.'.$name.'.'.$locale] = data_get($form, $name.'.'.$locale);
+            }
+        }
+
+        foreach ($paths as $path => $value) {
+            $rules[$path] = array_values(array_unique([...static::field($field, $value), 'array']));
+            $rules[$path.'.*'] = ['nullable', 'array'];
+
+            foreach ($rows as $subfield => $list) {
+                $rules[$path.'.*.'.$subfield] = static::withSiblingPaths($list, $path.'.*.');
+            }
+        }
+    }
+
+    /**
+     * @param  array<int, string>  $list
+     * @return array<int, string>
+     */
+    protected static function withSiblingPaths(array $list, string $prefix): array
+    {
+        $first = $list[0] ?? '';
+
+        // Only the rule requiredInFilledRow() put first; a declared rule keeps
+        // the path its author wrote.
+        if (($list[1] ?? null) !== 'nullable' || ! str_starts_with($first, 'required_with:')) {
+            return $list;
+        }
+
+        $siblings = explode(',', substr($first, strlen('required_with:')));
+        $list[0] = 'required_with:'.implode(',', array_map(static fn (string $sibling): string => $prefix.$sibling, $siblings));
+
+        return $list;
     }
 
     /**

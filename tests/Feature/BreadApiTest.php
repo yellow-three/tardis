@@ -232,3 +232,19 @@ test('the API routes exist only when enabled', function () {
 
     expect(Route::has('tardis.api.index'))->toBeFalse();
 });
+
+test('the API checks the rows of a repeater', function () {
+    app(JsonBreadSource::class)->save([
+        'slug' => 'tickets', 'model' => ApiTicket::class, 'name' => 'Ticket',
+        'fields' => [
+            ['name' => 'title', 'type' => 'text', 'validation' => ['required']],
+            ['name' => 'links', 'type' => 'repeater', 'fields' => [['name' => 'url', 'validation' => ['url']]]],
+        ],
+    ]);
+    apiAllow(['add tickets']);
+
+    $this->actingAs($this->ada)
+        ->postJson('/api/tardis/tickets', ['title' => 'T', 'links' => [['url' => 'nope']]])
+        ->assertStatus(422)
+        ->assertJsonValidationErrors(['links.0.url']);
+});

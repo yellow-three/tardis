@@ -23,6 +23,7 @@ return [
     'longitude' => 'Longitude',
     'add_row' => 'Add row',
     'remove_row' => 'Remove row',
+    'row_number' => 'Row :row',
     'add_a_new_record_to_this_78a2' => 'Add a new record to this BREAD resource.',
     'relation_none' => 'None',
     'no_matches_found' => 'No matches found.',

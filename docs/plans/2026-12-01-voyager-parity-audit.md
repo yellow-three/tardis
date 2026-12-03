@@ -37,6 +37,8 @@ Doğrulanmış eksikler dar bir kümeye iniyor: Voyager içe aktarıcısının a
 - **Ayarları dile göre yazma:** V2 `Settings::set($key, $value, $locale)`. Tardis'te `Setting::$translatable` okunuyor ve ekranda rozet var, ama `SettingsManager::set()` dil parametresi almıyor.
 - **Plugin güncelleme denetimi:** V2 `resources/assets/components/Plugins.vue` (`checkUpdates`). Tardis'te yok.
 
+R70 notu (2026-12-03): yukarıdaki satır eksik. Düz listeler (`simple_array` gibi) için `element_validation` zaten vardı; R70 yalnızca `repeater` ve `has_many` satırlarını kapsar.
+
 R74 notu: `docs/MIGRATING_FROM_VOYAGER.md` bugünkü yolu (`Storage::url` + `ImageField::thumbnailPath()`) anlatıyor; eksik olan yalnızca kısa yardımcı.
 
 ## Bilerek alınmayanlar ve sonraya kalanlar
