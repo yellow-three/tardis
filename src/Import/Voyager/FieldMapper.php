@@ -10,7 +10,7 @@ use Illuminate\Support\Str;
  * One Voyager data_row as a Tardis field definition.
  *
  * Returns null, with the reason in $problem, for a row Tardis has no field
- * for (multiple_images, a relationship kind it does not support).
+ * for (a relationship kind it does not support).
  */
 final class FieldMapper
 {
@@ -33,6 +33,8 @@ final class FieldMapper
         'radio_btn' => 'radio',
         'select_dropdown' => 'select',
         'select_multiple' => 'select_multiple',
+        'multiple_checkbox' => 'select_multiple',
+        'multiple_images' => 'media_picker',
         'hidden' => 'hidden',
         'coordinates' => 'coordinates',
         'media_picker' => 'media_picker',
@@ -47,6 +49,9 @@ final class FieldMapper
 
     public ?string $problem = null;
 
+    /** A model change the imported field needs, such as an array cast. */
+    public ?string $note = null;
+
     /**
      * @param  array<string, mixed>  $row  a data_rows row (details already decoded)
      * @return array<string, mixed>|null
@@ -54,6 +59,7 @@ final class FieldMapper
     public function map(array $row): ?array
     {
         $this->problem = null;
+        $this->note = null;
         $details = is_array($row['details'] ?? null) ? $row['details'] : [];
         $voyagerType = (string) ($row['type'] ?? 'text');
 
@@ -93,6 +99,16 @@ final class FieldMapper
 
         if ($type === 'image') {
             $field += $this->image($details);
+        }
+
+        if ($voyagerType === 'multiple_images') {
+            // MediaPickerField only offers several files when max is above one.
+            $field['mimes'] = ['image/*'];
+            $field['max'] = 100;
+        }
+
+        if ($type === 'select_multiple' || $voyagerType === 'multiple_images') {
+            $this->note = "Voyager stores [{$field['name']}] as JSON text; add an [array] cast for that column on the model.";
         }
 
         return $field;

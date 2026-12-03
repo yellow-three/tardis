@@ -11,7 +11,7 @@ use Tardis\Database\ModelGenerator;
 class MakeModelCommand extends Command
 {
     /**
-     * The pre-0.2 name keeps working until 0.3.
+     * The pre-0.2 name keeps working until 2.0.
      *
      * @var list<string>
      */

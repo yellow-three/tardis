@@ -85,6 +85,10 @@ final class VoyagerImporter
                 $this->report->add('bread', $slug, ImportReport::UNMAPPED, $problem);
             }
 
+            foreach ($mapper->notes as $note) {
+                $this->report->add('bread', $slug, ImportReport::UNMAPPED, $note);
+            }
+
             if ($definition === null) {
                 continue;
             }
@@ -207,7 +211,7 @@ final class VoyagerImporter
         }
 
         $manager = app(SettingsManager::class);
-        $types = ['text' => 'text', 'text_area' => 'textarea', 'rich_text_box' => 'textarea', 'code_editor' => 'textarea',
+        $types = ['text' => 'text', 'text_area' => 'textarea', 'rich_text_box' => 'textarea', 'markdown_editor' => 'textarea', 'code_editor' => 'textarea',
             'checkbox' => 'toggle', 'radio_btn' => 'radio', 'select_dropdown' => 'select', 'file' => 'file', 'image' => 'image'];
 
         foreach ($settings as $setting) {
