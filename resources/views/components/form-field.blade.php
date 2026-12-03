@@ -45,6 +45,19 @@
             $fieldErrors[$suffix] = $message;
         }
     }
+
+    // A rule on a list item or on a row's sub-field reports under a longer key
+    // ("form.links.1.title"); show it under the field with its row number.
+    $rowErrors = [];
+
+    foreach ($errors->get('form.'.$field->name.'.*') as $key => $messages) {
+        $path = explode('.', substr((string) $key, strlen('form.'.$field->name.'.')));
+        $locale = in_array($path[0], $locales, true) ? array_shift($path) : '';
+
+        if (is_numeric($path[0] ?? null)) {
+            $rowErrors[] = ['locale' => $locale, 'row' => (int) $path[0] + 1, 'message' => $messages[0] ?? ''];
+        }
+    }
 @endphp
 
 @if ($field->type() === 'hidden')
@@ -98,6 +111,15 @@
                 <button type="button" class="link link-error text-sm" wire:click="setActiveLocale(@js($suffix))">{{ strtoupper($suffix) }}</button>
             @endif
             <span class="text-error text-sm">{{ $message }}</span>
+        </div>
+    @endforeach
+
+    @foreach ($rowErrors as $rowError)
+        <div class="flex flex-wrap items-center gap-2">
+            @if ($tabbed && $rowError['locale'] !== '')
+                <button type="button" class="link link-error text-sm" wire:click="setActiveLocale(@js($rowError['locale']))">{{ strtoupper($rowError['locale']) }}</button>
+            @endif
+            <span class="text-error text-sm">{{ __('tardis::bread.row_number', ['row' => $rowError['row']]) }}: {{ $rowError['message'] }}</span>
         </div>
     @endforeach
 </div>

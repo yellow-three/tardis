@@ -266,9 +266,32 @@ new #[Title('tardis::shell.titles.edit')] #[Layout('tardis::layouts.admin')] cla
         return array_values(array_filter($this->bread['fields'] ?? [], fn (array $field) => (bool) ($field['edit'] ?? true)));
     }
 
+    /**
+     * The form carries the stored has_many rows but has no control for them, so
+     * an old row that breaks a newer rule could not be fixed here. Rows that
+     * were not touched are therefore not checked again.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    protected function fieldsToValidate(): array
+    {
+        $record = null;
+
+        return array_map(function (array $field) use (&$record): array {
+            if (($field['type'] ?? null) !== 'has_many' || empty($field['relation']) || empty($field['fields'])) {
+                return $field;
+            }
+
+            $record ??= $this->definition()->query()->findOrFail($this->id);
+            $stored = $record->{$field['relation']}()->get()->toArray();
+
+            return ($this->form[$field['name']] ?? []) == $stored ? [...$field, 'fields' => []] : $field;
+        }, $this->fields);
+    }
+
     protected function validationRules(): array
     {
-        return FieldValidationRules::for($this->fields, $this->form, $this->activeLocale, 'edit');
+        return FieldValidationRules::for($this->fieldsToValidate(), $this->form, $this->activeLocale, 'edit');
     }
 
     /**

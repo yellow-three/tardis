@@ -23,6 +23,7 @@ return [
     'longitude' => 'خط الطول',
     'add_row' => 'إضافة صف',
     'remove_row' => 'إزالة الصف',
+    'row_number' => 'الصف :row',
     'add_a_new_record_to_this_78a2' => 'أضف سجلًا جديدًا إلى مورد BREAD هذا.',
     'relation_none' => 'لا شيء',
     'no_matches_found' => 'لا توجد نتائج مطابقة.',

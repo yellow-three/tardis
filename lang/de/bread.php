@@ -23,6 +23,7 @@ return [
     'longitude' => 'Längengrad',
     'add_row' => 'Zeile hinzufügen',
     'remove_row' => 'Zeile entfernen',
+    'row_number' => 'Zeile :row',
     'add_a_new_record_to_this_78a2' => 'Einen neuen Datensatz zu dieser BREAD-Ressource hinzufügen.',
     'relation_none' => 'Keine',
     'no_matches_found' => 'Keine Treffer gefunden.',

@@ -23,6 +23,7 @@ return [
     'longitude' => 'Longitude',
     'add_row' => 'Ajouter une ligne',
     'remove_row' => 'Supprimer la ligne',
+    'row_number' => 'Ligne :row',
     'add_a_new_record_to_this_78a2' => 'Ajoutez un nouvel enregistrement à cette ressource BREAD.',
     'relation_none' => 'Aucun',
     'no_matches_found' => 'Aucune correspondance trouvée.',
