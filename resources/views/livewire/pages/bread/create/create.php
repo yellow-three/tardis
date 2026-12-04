@@ -266,9 +266,14 @@ new #[Title('tardis::shell.titles.create')] #[Layout('tardis::layouts.admin')] c
         return FieldValidationRules::for($this->fields, $this->form, $this->activeLocale, 'add');
     }
 
+    protected function validationMessages(): array
+    {
+        return FieldValidationRules::messages($this->fields, $this->activeLocale !== '' ? $this->activeLocale : null, 'add');
+    }
+
     public function save(): void
     {
-        $this->validate($this->validationRules());
+        $this->validate($this->validationRules(), $this->validationMessages());
 
         $modelClass = $this->bread['model'] ?? null;
 

@@ -296,6 +296,11 @@ new #[Title('tardis::shell.titles.edit')] #[Layout('tardis::layouts.admin')] cla
         return FieldValidationRules::for($this->fieldsToValidate(), $this->form, $this->activeLocale, 'edit');
     }
 
+    protected function validationMessages(): array
+    {
+        return FieldValidationRules::messages($this->fieldsToValidate(), $this->activeLocale !== '' ? $this->activeLocale : null, 'edit');
+    }
+
     /**
      * The stored values of the columns this form edits, and the update time
      * when the table has one.
@@ -316,7 +321,7 @@ new #[Title('tardis::shell.titles.edit')] #[Layout('tardis::layouts.admin')] cla
 
     public function save(): void
     {
-        $this->validate($this->validationRules());
+        $this->validate($this->validationRules(), $this->validationMessages());
 
         $modelClass = $this->bread['model'] ?? null;
 
