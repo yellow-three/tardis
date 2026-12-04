@@ -20,4 +20,7 @@ return [
     'toggle_all' => 'تبديل الكل',
     'cannot_grant_beyond_own' => 'لا يمكنك إضافة صلاحيات لا تملكها بنفسك.',
     'cannot_delete_super_admin' => 'لا يمكن حذف دور المدير الأعلى.',
+    'dashboard_widgets_prefix' => 'لوحة التحكم',
+    'widgets_with_unknown_permission' => 'أدوات بصلاحية غير معروفة',
+    'widgets_visible_to_every_role' => 'يظهر لكل دور',
 ];
