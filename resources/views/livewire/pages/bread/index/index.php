@@ -21,6 +21,7 @@ use Tardis\Bread\Action;
 use Tardis\Bread\ActionManager;
 use Tardis\Bread\ActivityLogger;
 use Tardis\Bread\BreadDefinition;
+use Tardis\Bread\BreadLayoutResolver;
 use Tardis\Bread\BreadListing;
 use Tardis\Bread\BreadQuery;
 use Tardis\Bread\BreadSaver;
@@ -248,11 +249,11 @@ new #[Title('tardis::shell.titles.bread')] #[Layout('tardis::layouts.admin')] cl
                 }
             }
             if (! empty($result)) {
-                return $result;
+                return app(BreadLayoutResolver::class)->filter($result, $this->slug, 'list');
             }
         }
 
-        return $this->visibleFields;
+        return app(BreadLayoutResolver::class)->filter($this->visibleFields, $this->slug, 'list');
     }
 
     #[Computed]

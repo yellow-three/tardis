@@ -15,6 +15,13 @@ return [
     'cannot_disable' => 'هذه الإضافة تحمي اللوحة ولا يمكن تعطيلها.',
     'install_via' => 'ثبّت الإضافات عبر',
     'summary' => ':registered إضافة مسجلة · :enabled مفعّلة',
+    'dependencies' => 'التبعيات',
+    'dependency_enabled' => 'مثبتة ومفعّلة',
+    'dependency_disabled' => 'مثبتة لكن معطّلة',
+    'dependency_missing' => 'غير مثبتة',
+    'dependency_status_enabled' => 'مفعّلة',
+    'dependency_status_disabled' => 'معطّلة',
+    'dependency_status_missing' => 'غير مثبتة',
     'types' => [
         'authentication' => 'المصادقة',
         'authorization' => 'الصلاحيات',

@@ -8,6 +8,7 @@ use Livewire\Component;
 use Livewire\WithFileUploads;
 use Tardis\Auth\BreadAuthorization;
 use Tardis\Bread\BreadDefinition;
+use Tardis\Bread\BreadLayoutResolver;
 use Tardis\Bread\BreadSaver;
 use Tardis\Bread\FieldValidationRules;
 use Tardis\Bread\Livewire\ReadsBreadDefinition;
@@ -255,7 +256,9 @@ new #[Title('tardis::shell.titles.create')] #[Layout('tardis::layouts.admin')] c
             return [];
         }
 
-        return array_values(array_filter($this->bread['fields'] ?? [], fn (array $field) => (bool) ($field['add'] ?? true)));
+        $fields = array_values(array_filter($this->bread['fields'] ?? [], fn (array $field) => (bool) ($field['add'] ?? true)));
+
+        return app(BreadLayoutResolver::class)->filter($fields, $this->slug, 'add');
     }
 
     protected function validationRules(): array

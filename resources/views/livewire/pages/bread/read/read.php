@@ -8,6 +8,7 @@ use Livewire\Attributes\Title;
 use Livewire\Component;
 use Tardis\Auth\BreadAuthorization;
 use Tardis\Bread\BreadDefinition;
+use Tardis\Bread\BreadLayoutResolver;
 use Tardis\Bread\Livewire\ReadsBreadDefinition;
 use Tardis\Bread\RecordHistory;
 use Tardis\Formfields\Formfield;
@@ -129,11 +130,11 @@ new #[Title('tardis::shell.titles.view')] #[Layout('tardis::layouts.admin')] cla
                 }
             }
             if (! empty($result)) {
-                return $result;
+                return app(BreadLayoutResolver::class)->filter($result, $this->slug, 'read');
             }
         }
 
-        return $this->fields;
+        return app(BreadLayoutResolver::class)->filter($this->fields, $this->slug, 'read');
     }
 
     #[Computed]

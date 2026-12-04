@@ -15,7 +15,9 @@ use League\Flysystem\FileAttributes;
 use League\Flysystem\StorageAttributes;
 use League\MimeTypeDetection\ExtensionMimeTypeDetector;
 use Tardis\Bread\ActivityLogger;
+use Tardis\Contracts\Plugins\Features\Filter\FilterMedia;
 use Tardis\Models\Media;
+use Tardis\Plugins\PluginManager;
 use Tardis\Support\ModelResolver;
 
 class MediaManager
@@ -151,7 +153,7 @@ class MediaManager
         $storage = Storage::disk($this->disk);
         $mimes = new ExtensionMimeTypeDetector;
 
-        return collect($storage->listContents($path))
+        $items = collect($storage->listContents($path))
             // Hidden entries (the thumbnail folder when the media path is the
             // disk root) are never shown.
             ->reject(fn ($item) => str_starts_with(basename((string) $item['path']), '.'))
@@ -186,10 +188,34 @@ class MediaManager
                     'url' => $storage->url($item['path']),
                     'last_modified' => $lastModified,
                 ];
-            })
+            });
+
+        return $this->applyMediaFilters($items)
             ->sortBy('type')
             ->sortBy('name')
             ->values();
+    }
+
+    /**
+     * Let enabled FilterMedia plugins change the listing (for example, hide a
+     * file type or replace a URL). This is presentation only: the browser and
+     * picker call listFiles() after their own access check, and a filter cannot
+     * grant access to a path or bypass an upload/delete rule.
+     *
+     * @param  Collection<int|string, mixed>  $items
+     * @return Collection<int|string, mixed>
+     */
+    protected function applyMediaFilters(Collection $items): Collection
+    {
+        if (! app()->bound(PluginManager::class)) {
+            return $items;
+        }
+
+        foreach (app(PluginManager::class)->enabledWith(FilterMedia::class) as $plugin) {
+            $items = $plugin->filterMedia($items);
+        }
+
+        return $items->values();
     }
 
     public function createDirectory(string $path, string $name): bool

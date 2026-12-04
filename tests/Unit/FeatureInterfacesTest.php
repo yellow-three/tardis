@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use Tardis\Contracts\Plugins\Features\Filter\FilterLayouts;
+use Tardis\Contracts\Plugins\Features\Filter\FilterMedia;
 use Tardis\Contracts\Plugins\Features\Filter\FilterMenuItems;
 use Tardis\Contracts\Plugins\Features\Filter\FilterWidgets;
 use Tardis\Contracts\Plugins\Features\Provider\CSS;
@@ -43,6 +45,14 @@ test('FilterMenuItems interface exists', function () {
     expect(interface_exists(FilterMenuItems::class))->toBeTrue();
 });
 
+test('FilterMedia interface exists', function () {
+    expect(interface_exists(FilterMedia::class))->toBeTrue();
+});
+
+test('FilterLayouts interface exists', function () {
+    expect(interface_exists(FilterLayouts::class))->toBeTrue();
+});
+
 test('Widgets interface has provideWidgets method', function () {
     $reflection = new ReflectionClass(Widgets::class);
     $methods = array_map(fn ($m) => $m->getName(), $reflection->getMethods());
@@ -69,4 +79,18 @@ test('FilterMenuItems interface has filterMenuItems method', function () {
     $methods = array_map(fn ($m) => $m->getName(), $reflection->getMethods());
 
     expect($methods)->toContain('filterMenuItems');
+});
+
+test('FilterMedia interface has filterMedia method', function () {
+    $reflection = new ReflectionClass(FilterMedia::class);
+    $methods = array_map(fn ($m) => $m->getName(), $reflection->getMethods());
+
+    expect($methods)->toContain('filterMedia');
+});
+
+test('FilterLayouts interface has filterLayout method', function () {
+    $reflection = new ReflectionClass(FilterLayouts::class);
+    $methods = array_map(fn ($m) => $m->getName(), $reflection->getMethods());
+
+    expect($methods)->toContain('filterLayout');
 });

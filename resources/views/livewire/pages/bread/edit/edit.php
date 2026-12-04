@@ -9,6 +9,7 @@ use Livewire\Component;
 use Livewire\WithFileUploads;
 use Tardis\Auth\BreadAuthorization;
 use Tardis\Bread\BreadDefinition;
+use Tardis\Bread\BreadLayoutResolver;
 use Tardis\Bread\BreadSaver;
 use Tardis\Bread\FieldValidationRules;
 use Tardis\Bread\Livewire\ReadsBreadDefinition;
@@ -231,7 +232,6 @@ new #[Title('tardis::shell.titles.edit')] #[Layout('tardis::layouts.admin')] cla
     {
         $layout = $this->bread['layout'] ?? [];
         $viewLayout = $layout['view'] ?? $layout['read'] ?? [];
-        $editLayout = $layout['edit'] ?? [];
 
         if (! empty($viewLayout) && is_array($viewLayout)) {
             $result = [];
@@ -249,7 +249,7 @@ new #[Title('tardis::shell.titles.edit')] #[Layout('tardis::layouts.admin')] cla
                 }
             }
             if (! empty($result)) {
-                return $result;
+                return app(BreadLayoutResolver::class)->filter($result, $this->slug, 'edit');
             }
         }
 
@@ -263,7 +263,9 @@ new #[Title('tardis::shell.titles.edit')] #[Layout('tardis::layouts.admin')] cla
             return [];
         }
 
-        return array_values(array_filter($this->bread['fields'] ?? [], fn (array $field) => (bool) ($field['edit'] ?? true)));
+        $fields = array_values(array_filter($this->bread['fields'] ?? [], fn (array $field) => (bool) ($field['edit'] ?? true)));
+
+        return app(BreadLayoutResolver::class)->filter($fields, $this->slug, 'edit');
     }
 
     /**

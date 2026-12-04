@@ -267,7 +267,65 @@ class PluginManager
             'enabled' => $this->isEnabled($name),
             'version' => $version,
             'description' => method_exists($instance, 'description') ? $instance->description() : null,
+            'dependencies' => $this->pluginDependencies($instance),
         ];
+    }
+
+    /**
+     * The plugin names another plugin declares through dependencies(). Both a
+     * list of names and a name => version-constraint map are accepted; empty,
+     * non-string and repeated entries are dropped so the page and the command
+     * always receive a clean list. A missing method means "no dependencies",
+     * which keeps the optional contract optional.
+     *
+     * Each entry carries its status, computed here so the Plugins screen does
+     * not have to know how registration and the on/off switches work:
+     * "missing" when nothing is registered under the name, "enabled" when the
+     * registered plugin is on, "disabled" when it is registered but off.
+     *
+     * @return list<array{name: string, status: 'enabled'|'disabled'|'missing'}>
+     */
+    protected function pluginDependencies(object $instance): array
+    {
+        if (! method_exists($instance, 'dependencies')) {
+            return [];
+        }
+
+        $raw = $instance->dependencies();
+
+        if (! is_array($raw)) {
+            return [];
+        }
+
+        $dependencies = [];
+        $seen = [];
+
+        foreach ($raw as $key => $value) {
+            // A name => constraint map names the dependency in the key; a
+            // plain list names it in the value. Anything else is dropped.
+            if (is_string($key)) {
+                $name = trim($key);
+            } elseif (is_string($value)) {
+                $name = trim($value);
+            } else {
+                continue;
+            }
+
+            if ($name === '' || isset($seen[$name])) {
+                continue;
+            }
+
+            $seen[$name] = true;
+
+            $dependencies[] = [
+                'name' => $name,
+                'status' => ! $this->plugins->has($name)
+                    ? 'missing'
+                    : ($this->isEnabled($name) ? 'enabled' : 'disabled'),
+            ];
+        }
+
+        return $dependencies;
     }
 
     public function allWithInfo(): Collection

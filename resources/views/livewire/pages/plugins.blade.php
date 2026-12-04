@@ -48,6 +48,7 @@ new #[Title('tardis::plugins.plugin_manager')] #[Layout('tardis::layouts.admin')
                 'enabled' => Tardis::plugins()->isEnabled($name),
                 'locked' => Tardis::plugins()->isLocked($name),
                 'version' => $info['version'] ?? null,
+                'dependencies' => $info['dependencies'] ?? [],
                 'settings' => $this->settingsComponentFor($name) !== null,
             ];
         })->toArray();
@@ -157,6 +158,35 @@ $typeLabels = [
                                     <div class="text-xs text-base-content/50">{{ $plugin['slug'] }}</div>
                                     @if ($plugin['version'])
                                         <div class="text-xs text-primary">v{{ $plugin['version'] }}</div>
+                                    @endif
+                                    @if (! empty($plugin['dependencies']))
+                                        <div class="mt-1 flex flex-wrap items-center gap-1 text-xs" data-dependencies>
+                                            <span class="text-base-content/50">{{ __('tardis::plugins.dependencies') }}:</span>
+                                            @foreach ($plugin['dependencies'] as $dependency)
+                                                @php
+                                                    $dependencyState = $dependency['status'];
+                                                    $dependencyClass = match ($dependencyState) {
+                                                        'enabled' => 'badge-success',
+                                                        'disabled' => 'badge-warning',
+                                                        default => 'badge-error',
+                                                    };
+                                                    $dependencyLabel = match ($dependencyState) {
+                                                        'enabled' => __('tardis::plugins.dependency_enabled'),
+                                                        'disabled' => __('tardis::plugins.dependency_disabled'),
+                                                        default => __('tardis::plugins.dependency_missing'),
+                                                    };
+                                                    $dependencyStateLabel = match ($dependencyState) {
+                                                        'enabled' => __('tardis::plugins.dependency_status_enabled'),
+                                                        'disabled' => __('tardis::plugins.dependency_status_disabled'),
+                                                        default => __('tardis::plugins.dependency_status_missing'),
+                                                    };
+                                                @endphp
+                                                <span
+                                                    class="badge badge-sm {{ $dependencyClass }}"
+                                                    title="{{ $dependencyLabel }}"
+                                                >{{ $dependency['name'] }} ({{ $dependencyStateLabel }})</span>
+                                            @endforeach
+                                        </div>
                                     @endif
                                     @if ($plugin['description'])
                                         <div class="text-sm text-base-content/70 mt-1">

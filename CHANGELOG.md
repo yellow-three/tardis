@@ -5,6 +5,9 @@ All notable changes to this package. The format follows [Keep a Changelog](https
 ## [Unreleased]
 
 ### Added
+- The media library passes its listing through enabled `FilterMedia` plugins, so the browser and every media picker can hide, reorder or reshape the files they show (R59).
+- BREAD list, read, edit and add screens pass their fields through the new `FilterLayouts` contract (`filterLayout(array $fields, string $slug, string $screen)`); a plugin can reorder entries or remove them, but it cannot add a field or change a field's name or type (R59).
+- The Plugins screen shows each plugin's declared dependencies with a visible enabled, disabled or missing status, and `PluginManager::getPluginInfo()` returns them as `['name' => …, 'status' => …]` so code does not have to work it out (R59).
 - Rules for the rows of `repeater` and `has_many` fields: each entry in `fields` takes its own `validation`, `validation_add` or `validation_edit`. The panel form and the JSON API apply them, and the form shows the row number next to the error. Rules already written there were ignored until now (R70).
 - The menu builder re-orders sidebar items by dragging them by a handle, and places an item under another one by dropping it there, one level deep. A parent list and the arrow buttons do the same without dragging. The choice is stored as `parent` in `storage/tardis/menus.json` (R58).
 
