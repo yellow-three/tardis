@@ -8,6 +8,7 @@ use Livewire\Component;
 use Livewire\WithFileUploads;
 use Tardis\Auth\BreadAuthorization;
 use Tardis\Bread\BreadDefinition;
+use Tardis\Bread\BreadLayoutResolver;
 use Tardis\Bread\BreadSaver;
 use Tardis\Bread\FieldValidationRules;
 use Tardis\Bread\Livewire\ReadsBreadDefinition;
@@ -245,7 +246,13 @@ new #[Title('tardis::shell.titles.create')] #[Layout('tardis::layouts.admin')] c
     #[Computed]
     public function formfields(): array
     {
-        return app(FormfieldManager::class)->fields($this->fields);
+        return app(FormfieldManager::class)->fields($this->layoutFields);
+    }
+
+    #[Computed]
+    public function layoutFields(): array
+    {
+        return app(BreadLayoutResolver::class)->fields($this->bread, 'add');
     }
 
     #[Computed]

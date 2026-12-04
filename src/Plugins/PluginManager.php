@@ -267,7 +267,44 @@ class PluginManager
             'enabled' => $this->isEnabled($name),
             'version' => $version,
             'description' => method_exists($instance, 'description') ? $instance->description() : null,
+            'dependencies' => $this->pluginDependencies($instance),
         ];
+    }
+
+    /**
+     * The plugin names another plugin declares through dependencies(). Both a
+     * list of names and a name => version-constraint map are accepted; empty,
+     * non-string and repeated entries are dropped so the page and the command
+     * always receive a clean list. A missing method means "no dependencies",
+     * which keeps the optional contract optional.
+     *
+     * @return list<string>
+     */
+    protected function pluginDependencies(object $instance): array
+    {
+        if (! method_exists($instance, 'dependencies')) {
+            return [];
+        }
+
+        $raw = $instance->dependencies();
+
+        if (! is_array($raw)) {
+            return [];
+        }
+
+        $names = [];
+
+        foreach ($raw as $key => $value) {
+            $name = is_string($key) && trim($key) !== ''
+                ? $key
+                : (is_string($value) ? $value : null);
+
+            if ($name !== null && trim($name) !== '') {
+                $names[trim($name)] = true;
+            }
+        }
+
+        return array_keys($names);
     }
 
     public function allWithInfo(): Collection

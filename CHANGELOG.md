@@ -5,6 +5,9 @@ All notable changes to this package. The format follows [Keep a Changelog](https
 ## [Unreleased]
 
 ### Added
+- The media library passes its listing through enabled `FilterMedia` plugins, so the browser and every media picker can hide, reorder or reshape the files they show (R59).
+- BREAD list, read, edit and add screens resolve their layout through the new `FilterLayouts` contract; a plugin can reorder or remove fields but cannot reveal one the definition or the user's permissions hide (R59).
+- The Plugins screen shows each plugin's declared dependencies as installed, disabled or missing, and `PluginManager::getPluginInfo()` returns the same list for code that needs it (R59).
 - Rules for the rows of `repeater` and `has_many` fields: each entry in `fields` takes its own `validation`, `validation_add` or `validation_edit`. The panel form and the JSON API apply them, and the form shows the row number next to the error. Rules already written there were ignored until now (R70).
 
 ## [1.0.1] - 2026-12-03

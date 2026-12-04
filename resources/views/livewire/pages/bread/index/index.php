@@ -21,6 +21,7 @@ use Tardis\Bread\Action;
 use Tardis\Bread\ActionManager;
 use Tardis\Bread\ActivityLogger;
 use Tardis\Bread\BreadDefinition;
+use Tardis\Bread\BreadLayoutResolver;
 use Tardis\Bread\BreadListing;
 use Tardis\Bread\BreadQuery;
 use Tardis\Bread\BreadSaver;
@@ -227,32 +228,7 @@ new #[Title('tardis::shell.titles.bread')] #[Layout('tardis::layouts.admin')] cl
     #[Computed]
     public function layoutFields(): array
     {
-        $layout = $this->bread['layout'] ?? [];
-        $listLayout = $layout['list'] ?? $layout['browse'] ?? [];
-
-        if (! empty($listLayout) && is_array($listLayout)) {
-            $result = [];
-            foreach ($listLayout as $item) {
-                if (is_string($item)) {
-                    $field = collect($this->visibleFields)->first(fn ($f) => ($f['name'] ?? null) === $item);
-                    if ($field) {
-                        $result[] = $field;
-                    }
-                } elseif (is_array($item) && isset($item['name'])) {
-                    $field = collect($this->visibleFields)->first(fn ($f) => ($f['name'] ?? null) === $item['name']);
-                    if ($field) {
-                        $result[] = array_merge($field, $item);
-                    } else {
-                        $result[] = $item;
-                    }
-                }
-            }
-            if (! empty($result)) {
-                return $result;
-            }
-        }
-
-        return $this->visibleFields;
+        return app(BreadLayoutResolver::class)->fields($this->bread, 'list');
     }
 
     #[Computed]

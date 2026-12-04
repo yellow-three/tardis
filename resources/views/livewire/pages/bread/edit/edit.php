@@ -9,6 +9,7 @@ use Livewire\Component;
 use Livewire\WithFileUploads;
 use Tardis\Auth\BreadAuthorization;
 use Tardis\Bread\BreadDefinition;
+use Tardis\Bread\BreadLayoutResolver;
 use Tardis\Bread\BreadSaver;
 use Tardis\Bread\FieldValidationRules;
 use Tardis\Bread\Livewire\ReadsBreadDefinition;
@@ -223,37 +224,13 @@ new #[Title('tardis::shell.titles.edit')] #[Layout('tardis::layouts.admin')] cla
     #[Computed]
     public function formfields(): array
     {
-        return app(FormfieldManager::class)->fields($this->fields);
+        return app(FormfieldManager::class)->fields($this->layoutFields);
     }
 
     #[Computed]
     public function layoutFields(): array
     {
-        $layout = $this->bread['layout'] ?? [];
-        $viewLayout = $layout['view'] ?? $layout['read'] ?? [];
-        $editLayout = $layout['edit'] ?? [];
-
-        if (! empty($viewLayout) && is_array($viewLayout)) {
-            $result = [];
-            foreach ($viewLayout as $item) {
-                if (is_string($item)) {
-                    $field = collect($this->fields)->first(fn ($f) => ($f['name'] ?? null) === $item);
-                    if ($field && ($field['read'] ?? true)) {
-                        $result[] = $field;
-                    }
-                } elseif (is_array($item) && isset($item['name'])) {
-                    $field = collect($this->fields)->first(fn ($f) => ($f['name'] ?? null) === $item['name']);
-                    if ($field && ($field['read'] ?? true)) {
-                        $result[] = array_merge($field, $item);
-                    }
-                }
-            }
-            if (! empty($result)) {
-                return $result;
-            }
-        }
-
-        return $this->fields;
+        return app(BreadLayoutResolver::class)->fields($this->bread, 'edit');
     }
 
     #[Computed]

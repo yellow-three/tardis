@@ -15,6 +15,10 @@ return [
     'cannot_disable' => 'Dieses Plugin schützt das Panel und kann nicht deaktiviert werden.',
     'install_via' => 'Plugins installieren über',
     'summary' => ':registered Plugin(s) registriert · :enabled aktiviert',
+    'dependencies' => 'Abhängigkeiten',
+    'dependency_enabled' => 'Installiert und aktiviert',
+    'dependency_disabled' => 'Installiert, aber deaktiviert',
+    'dependency_missing' => 'Nicht installiert',
     'types' => [
         'authentication' => 'Authentifizierung',
         'authorization' => 'Berechtigung',

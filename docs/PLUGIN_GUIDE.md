@@ -117,6 +117,42 @@ return [(new SignupsChart('Sign-ups'))->key('signups')->width(6)->permission('br
 
 Tell users something happened with `Tardis::notify($user, 'Export ready', url: route('...'))`, or the `tardis` notification channel (`via()` → `['tardis']`, `toTardis()` → `['title' => …, 'body' => …, 'url' => …, 'level' => 'info|success|warning|error']`).
 
+## Filters and dependencies
+
+Filters change something the panel already shows. Only enabled plugins run, and one plugin's result is passed to the next. They are presentation hooks, not access control: the page's authorization check still runs first, and a filter cannot grant access to a hidden field or a media path.
+
+- **`FilterMenuItems`** — `filterMenuItems(Collection $items): Collection`, called from `MenuManager`.
+- **`FilterWidgets`** — `filterWidgets(Collection $widgets): Collection`, called from `WidgetManager`.
+- **`FilterMedia`** — `filterMedia(Collection $items): Collection`, called from `MediaManager::listFiles()`, so the media browser and every media picker see the same filtered list. Each item carries `type`, `name`, `path`, `relative_path`, `size`, `url` and `last_modified`.
+- **`FilterLayouts`** — `filterLayouts(array $layout, string $screen): array`, called by `BreadLayoutResolver` for the BREAD `list`, `read`, `edit` and `add` screens. `$layout` holds that screen's entries (edit/add receive the edit tabs). Return the entries in the order the screen should render them. A name the definition does not declare, or a field the screen is not allowed to show, is ignored.
+
+```php
+use Tardis\Contracts\Plugins\Features\Filter\FilterMedia;
+use Tardis\Contracts\Plugins\GenericPlugin;
+use Illuminate\Support\Collection;
+
+class ImageOnlyMedia implements GenericPlugin, FilterMedia
+{
+    public function name(): string { return 'Images only'; }
+    public function description(): string { return 'Hides non-image files from the library.'; }
+
+    public function filterMedia(Collection $items): Collection
+    {
+        return $items->filter(fn (array $item) => $item['type'] === 'directory'
+            || str_starts_with($item['type'], 'image/'))->values();
+    }
+}
+```
+
+A plugin may declare other plugin names in an optional `dependencies()` method. The Plugins screen shows each name as installed and enabled, installed but disabled, or missing; `PluginManager::getPluginInfo()` returns the same list for code that needs it:
+
+```php
+public function dependencies(): array
+{
+    return ['seo'];                  // or ['seo' => '^1.0'] to document a constraint
+}
+```
+
 ## 5. Best practices
 
 - keep plugin names stable and unique
@@ -133,6 +169,8 @@ The plugin manager handles registration and activation state. Once enabled, a pl
 - menu entries
 - admin views
 - settings providers
-- feature hooks
+- dashboard widgets
+- filtered menu, widget, media and BREAD layouts
+- declared dependencies shown on the Plugins screen
 
 This keeps the package extension-friendly and avoids a monolithic admin implementation.

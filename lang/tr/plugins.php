@@ -15,6 +15,10 @@ return [
     'cannot_disable' => 'Bu eklenti paneli korur ve devre dışı bırakılamaz.',
     'install_via' => 'Eklentileri şununla kurun:',
     'summary' => ':registered eklenti kayıtlı · :enabled etkin',
+    'dependencies' => 'Bağımlılıklar',
+    'dependency_enabled' => 'Kurulu ve etkin',
+    'dependency_disabled' => 'Kurulu ama devre dışı',
+    'dependency_missing' => 'Kurulu değil',
     'types' => [
         'authentication' => 'Kimlik',
         'authorization' => 'İzin',
