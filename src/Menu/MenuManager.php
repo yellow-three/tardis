@@ -283,6 +283,59 @@ class MenuManager
         };
 
         $this->items->each($apply);
+        $this->nestFromOverlay($changes);
+    }
+
+    /**
+     * Move the top-level items the menu builder placed under another item into
+     * that item's children. One level only: an item that is itself placed
+     * under another, or that has children of its own, is not moved, so a stale or hand-edited menus.json cannot build a loop.
+     * A parent this user cannot see (or that is gone) leaves the item where
+     * code put it.
+     *
+     * @param  array<string, array<string, mixed>>  $changes
+     */
+    protected function nestFromOverlay(array $changes): void
+    {
+        $byId = [];
+
+        foreach ($this->items as $item) {
+            if (! $item->isDivider) {
+                $byId[$item->id()] ??= $item;
+            }
+        }
+
+        $wanted = [];
+
+        foreach ($byId as $id => $item) {
+            $parent = $changes[$id]['parent'] ?? null;
+
+            if (is_string($parent) && $parent !== $id && isset($byId[$parent]) && $item->children->isEmpty()) {
+                $wanted[$id] = $parent;
+            }
+        }
+
+        // An item something else is placed under keeps its own place.
+        $targets = array_flip($wanted);
+        $wanted = array_filter($wanted, fn (string $parent, string $id) => ! isset($targets[$id]), ARRAY_FILTER_USE_BOTH);
+
+        if ($wanted === []) {
+            return;
+        }
+
+        foreach ($wanted as $id => $parent) {
+            $child = $byId[$id];
+            $child->overlayParent = $parent;
+            $byId[$parent]->children->push($child);
+        }
+
+        foreach (array_unique($wanted) as $parent) {
+            $byId[$parent]->children = $byId[$parent]->children->sortBy(fn (MenuItem $item) => $item->order)->values();
+        }
+
+        $this->items = $this->items
+            ->reject(fn (MenuItem $item) => $item->overlayParent !== null && isset($wanted[$item->id()]))
+            ->values();
     }
 
     /**

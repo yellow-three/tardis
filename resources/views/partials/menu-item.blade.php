@@ -4,9 +4,15 @@
     <li class="divider"></li>
 @else
     @php
-        $hasChildren = $item->children->isNotEmpty();
+        // Children the menu builder hides stay out of the sidebar like hidden top-level items.
+        $children = $item->children->reject(fn ($child) => $child->overlayHidden)->values();
+        $hasChildren = $children->isNotEmpty();
         $isActive = $item->isActive();
-        $isExpanded = $isActive || $item->children->some(fn ($child) => $child->isActive());
+        $isExpanded = $isActive || $children->some(fn ($child) => $child->isActive());
+        // A group renders as a toggle with no href, so an item with an address
+        // of its own repeats itself as the group's first link instead of
+        // becoming unreachable once something is placed under it.
+        $ownLink = $hasChildren && ($item->routeName !== null || ($item->url !== null && $item->url !== '#'));
     @endphp
 
     <li>
@@ -26,7 +32,14 @@
                     </span>
                 </summary>
                 <ul class="is-drawer-close:hidden">
-                    @foreach ($item->children as $child)
+                    @if ($ownLink)
+                        <li>
+                            <a @if ($isActive) aria-current="page" @endif href="{{ $item->href() }}" {!! $item->newTab ? 'target="_blank" rel="noopener noreferrer"' : 'wire:navigate' !!} class="{{ $isActive ? 'menu-active' : '' }} flex items-center gap-2">
+                                <span class="truncate">{{ $item->resolvedTitle() }}</span>
+                            </a>
+                        </li>
+                    @endif
+                    @foreach ($children as $child)
                         @include('tardis::partials.menu-item', ['item' => $child, 'level' => $level + 1])
                     @endforeach
                 </ul>

@@ -21,4 +21,9 @@ return [
     'permission' => 'Habilidad requerida (opcional)',
     'new_tab' => 'Abrir en una pestaña nueva',
     'invalid_link' => 'Introduce un título y una URL http(s) o relativa a la raíz.',
+    'drag_hint' => 'Arrastre un elemento por su asa para reordenarlo, o suéltelo sobre otro elemento para colocarlo debajo. Las flechas y la lista de elementos padre hacen lo mismo sin arrastrar.',
+    'drag' => 'Arrastrar para mover',
+    'parent' => 'Elemento padre',
+    'top_level' => 'Nivel superior',
+    'children_of' => 'Elementos bajo :title',
 ];
