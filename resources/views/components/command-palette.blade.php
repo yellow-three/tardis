@@ -4,7 +4,7 @@
 @endphp
 
 {{-- Ctrl+K / ⌘K. The entries are the sidebar pages and "New …" actions the user may use. --}}
-<div x-data="commandPalette" x-on:keydown.window="shortcut($event)" x-on:tardis-palette.window="show()" data-search-url="{{ $paletteSearchUrl }}">
+<div x-data="commandPalette" x-on:keydown.window="shortcut($event)" x-on:tardis-palette.window="show()" data-search-url="{{ $paletteSearchUrl }}" data-tardis-command-palette>
     <script type="application/json" data-palette-entries>@json($paletteEntries)</script>
 
     <div x-show="open" x-cloak x-transition.opacity class="fixed inset-0 z-50 flex items-start justify-center bg-base-content/30 p-4 pt-[12vh]" x-on:click.self="close()" role="dialog" aria-modal="true" aria-label="{{ __('tardis::shell.palette.title') }}">
