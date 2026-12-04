@@ -73,6 +73,9 @@ class MenuItem
     /** Set when the administrator's menu overlay hides this item. */
     public bool $overlayHidden = false;
 
+    /** The item the menu builder placed this one under, if any. */
+    public ?string $overlayParent = null;
+
     /** The item's own opening in a new tab (custom links only). */
     public bool $newTab = false;
 

@@ -6,6 +6,7 @@ use Livewire\Component;
 use Tardis\Auth\Abilities;
 use Tardis\Auth\BreadAuthorization;
 use Tardis\Bread\ActivityLogger;
+use Tardis\Menu\MenuItem;
 use Tardis\Menu\MenuManager;
 use Tardis\Plugins\PluginManager;
 use Tardis\Menu\MenuOverlay;
@@ -31,13 +32,15 @@ new #[Title('tardis::menu_builder.title')] #[Layout('tardis::layouts.admin')] cl
     }
 
     /**
-     * Every item the user may see, including those the overlay hides, in order.
+     * Every top-level item the user may see, including those the overlay
+     * hides, in order, each with the items the builder placed under it.
      *
      * "title" is what the row shows for the active locale; "rawTitle" is the
      * title as stored, so rename() can write a locale back into a map instead
-     * of flattening it.
+     * of flattening it. "hasChildren" counts children code defined as well:
+     * such an item cannot go under another one.
      *
-     * @return array<int, array{id: string, title: string, rawTitle: string|array, section: ?string, hidden: bool, custom: bool, icon: ?string}>
+     * @return array<int, array{id: string, title: string, rawTitle: string|array, section: ?string, hidden: bool, custom: bool, icon: ?string, parent: ?string, hasChildren: bool, children: array<int, array<string, mixed>>}>
      */
     public function rows(): array
     {
@@ -49,17 +52,51 @@ new #[Title('tardis::menu_builder.title')] #[Layout('tardis::layouts.admin')] cl
 
         return $menu->all(withHidden: true)
             ->reject(fn ($item) => $item->isDivider)
-            ->map(fn ($item) => [
-                'id' => $item->id(),
-                'title' => $item->resolvedTitle(),
-                'rawTitle' => $item->title,
-                'section' => $item->section,
-                'hidden' => $item->overlayHidden,
-                'custom' => str_starts_with($item->id(), 'custom-'),
-                'icon' => $item->icon,
+            ->map(fn ($item) => $this->row($item) + [
+                'hasChildren' => $item->children->isNotEmpty(),
+                'children' => $item->children
+                    ->filter(fn ($child) => $child->overlayParent !== null)
+                    ->map(fn ($child) => $this->row($child) + ['hasChildren' => false, 'children' => []])
+                    ->values()
+                    ->all(),
             ])
             ->values()
             ->all();
+    }
+
+    /** @return array{id: string, title: string, rawTitle: string|array, section: ?string, hidden: bool, custom: bool, icon: ?string, parent: ?string} */
+    protected function row(MenuItem $item): array
+    {
+        return [
+            'id' => $item->id(),
+            'title' => $item->resolvedTitle(),
+            'rawTitle' => $item->title,
+            'section' => $item->section,
+            'hidden' => $item->overlayHidden,
+            'custom' => str_starts_with($item->id(), 'custom-'),
+            'icon' => $item->icon,
+            'parent' => $item->overlayParent,
+        ];
+    }
+
+    /**
+     * The rows and their children in one list, keyed by id.
+     *
+     * @return array<string, array<string, mixed>>
+     */
+    protected function flatRows(): array
+    {
+        $flat = [];
+
+        foreach ($this->rows() as $row) {
+            $flat[$row['id']] = $row;
+
+            foreach ($row['children'] as $child) {
+                $flat[$child['id']] = $child;
+            }
+        }
+
+        return $flat;
     }
 
     public function toggle(string $id): void
@@ -79,7 +116,7 @@ new #[Title('tardis::menu_builder.title')] #[Layout('tardis::layouts.admin')] cl
      */
     public function rename(string $id, string $title): void
     {
-        $raw = collect($this->rows())->firstWhere('id', $id)['rawTitle'] ?? null;
+        $raw = $this->flatRows()[$id]['rawTitle'] ?? null;
 
         if (! is_array($raw)) {
             app(MenuOverlay::class)->change($id, ['title' => $title]);
@@ -108,24 +145,87 @@ new #[Title('tardis::menu_builder.title')] #[Layout('tardis::layouts.admin')] cl
         $this->audit('item_moved_to_section', ['item' => $id, 'section' => $section]);
     }
 
-    public function move(string $id, int $direction): void
+    /**
+     * Put an item at a position in a list: the top level when $parent is
+     * empty, else the children of that top-level item. Called by the drag
+     * handles (wire:sort passes the item, the new position and the list's
+     * group id) and by the buttons and the parent picker.
+     *
+     * One level only: an item with children of its own stays at the top
+     * level, and nothing goes under a child or under itself.
+     */
+    public function sortItem(string $id, int $position, string $parent = ''): void
     {
-        $ids = array_column($this->rows(), 'id');
-        $from = array_search($id, $ids, true);
-        $to = $from === false ? false : $from + ($direction < 0 ? -1 : 1);
+        $rows = $this->rows();
+        $flat = $this->flatRows();
+        $topIds = array_column($rows, 'id');
 
-        if ($from === false || $to < 0 || $to >= count($ids)) {
+        if (! isset($flat[$id])) {
             return;
         }
 
-        [$ids[$from], $ids[$to]] = [$ids[$to], $ids[$from]];
-
-        // Spread the orders out so a later move has room between neighbours.
-        foreach ($ids as $position => $itemId) {
-            app(MenuOverlay::class)->change($itemId, ['order' => ($position + 1) * 10]);
+        if ($parent !== '' && ($parent === $id || ! in_array($parent, $topIds, true) || $flat[$id]['hasChildren'])) {
+            return;
         }
 
-        $this->audit('item_moved', ['item' => $id]);
+        $lists = ['' => $topIds];
+
+        foreach ($rows as $row) {
+            $lists[$row['id']] = array_column($row['children'], 'id');
+        }
+
+        $current = (string) ($flat[$id]['parent'] ?? '');
+        $lists[$current] = array_values(array_diff($lists[$current], [$id]));
+
+        $target = $lists[$parent];
+        array_splice($target, max(0, min($position, count($target))), 0, [$id]);
+
+        // Spread the orders out so a later move has room between neighbours.
+        $changes = [];
+
+        foreach ($target as $index => $itemId) {
+            $changes[$itemId] = ['order' => ($index + 1) * 10];
+        }
+
+        $changes[$id]['parent'] = $parent;
+
+        app(MenuOverlay::class)->changeMany($changes);
+        $this->audit('item_moved', ['item' => $id, 'parent' => $parent !== '' ? $parent : null]);
+    }
+
+    /** Place an item last under another one, or back at the top level with ''. */
+    public function setParent(string $id, string $parent): void
+    {
+        if ((string) ($this->flatRows()[$id]['parent'] ?? '') === $parent) {
+            return;
+        }
+
+        $this->sortItem($id, PHP_INT_MAX, $parent);
+    }
+
+    /** Move an item one place up or down among its siblings. */
+    public function move(string $id, int $direction): void
+    {
+        $row = $this->flatRows()[$id] ?? null;
+
+        if ($row === null) {
+            return;
+        }
+
+        $parent = (string) ($row['parent'] ?? '');
+        $rows = $this->rows();
+        $siblings = $parent === ''
+            ? array_column($rows, 'id')
+            : array_column(collect($rows)->firstWhere('id', $parent)['children'] ?? [], 'id');
+
+        $from = array_search($id, $siblings, true);
+        $to = $from === false ? false : $from + ($direction < 0 ? -1 : 1);
+
+        if ($from === false || $to < 0 || $to >= count($siblings)) {
+            return;
+        }
+
+        $this->sortItem($id, $to, $parent);
     }
 
     public function addLink(): void
@@ -182,39 +282,25 @@ new #[Title('tardis::menu_builder.title')] #[Layout('tardis::layouts.admin')] cl
             <button type="button" wire:click="resetMenu" wire:confirm="{{ __('tardis::menu_builder.confirm_reset') }}" class="btn btn-ghost btn-sm">{{ __('tardis::menu_builder.reset') }}</button>
         </x-slot>
 
-        <div class="overflow-x-auto">
-            <table class="table">
-                <thead>
-                    <tr>
-                        <th scope="col">{{ __('tardis::menu_builder.title_label') }}</th>
-                        <th scope="col">{{ __('tardis::menu_builder.section') }}</th>
-                        <th class="text-end" scope="col">{{ __('tardis::menu_builder.actions') }}</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach ($this->rows() as $row)
-                        <tr wire:key="menu-{{ $row['id'] }}" class="{{ $row['hidden'] ? 'opacity-50' : '' }}">
-                            <td>
-                                <input type="text" value="{{ $row['title'] }}" wire:change="rename(@js($row['id']), $event.target.value)" class="input input-sm w-full max-w-xs" aria-label="{{ __('tardis::menu_builder.title_label') }}" />
-                            </td>
-                            <td>
-                                <input type="text" value="{{ $row['section'] }}" wire:change="resection(@js($row['id']), $event.target.value)" class="input input-sm w-full max-w-xs" aria-label="{{ __('tardis::menu_builder.section') }}" />
-                            </td>
-                            <td class="text-end">
-                                <div class="flex justify-end gap-1">
-                                    <button type="button" wire:click="move(@js($row['id']), -1)" class="btn btn-ghost btn-xs" aria-label="{{ __('tardis::menu_builder.move_up') }}">▲</button>
-                                    <button type="button" wire:click="move(@js($row['id']), 1)" class="btn btn-ghost btn-xs" aria-label="{{ __('tardis::menu_builder.move_down') }}">▼</button>
-                                    <button type="button" wire:click="toggle(@js($row['id']))" class="btn btn-ghost btn-xs">{{ $row['hidden'] ? __('tardis::menu_builder.show') : __('tardis::menu_builder.hide') }}</button>
-                                    @if ($row['custom'])
-                                        <button type="button" wire:click="removeLink(@js($row['id']))" wire:confirm="{{ __('tardis::menu_builder.confirm_remove') }}" class="btn btn-ghost btn-xs text-error">{{ __('tardis::menu_builder.remove') }}</button>
-                                    @endif
-                                </div>
-                            </td>
-                        </tr>
-                    @endforeach
-                </tbody>
-            </table>
-        </div>
+        <p class="mb-4 text-sm text-base-content/70">{{ __('tardis::menu_builder.drag_hint') }}</p>
+
+        @php($rows = $this->rows())
+
+        <ul wire:sort="sortItem" wire:sort:group="admin-menu" wire:sort:group-id="" class="flex flex-col gap-2" aria-label="{{ __('tardis::menu_builder.items') }}">
+            @foreach ($rows as $row)
+                <li wire:sort:item="{{ $row['id'] }}" wire:key="menu-{{ $row['id'] }}" data-menu-item="{{ $row['id'] }}" class="rounded-box border border-base-300 bg-base-100">
+                    @include('tardis::partials.menu-builder-row', ['row' => $row, 'rows' => $rows, 'child' => false])
+
+                    <ul wire:sort="sortItem" wire:sort:group="admin-menu" wire:sort:group-id="{{ $row['id'] }}" data-menu-children="{{ $row['id'] }}" class="ms-8 me-2 mb-2 flex min-h-3 flex-col gap-2" aria-label="{{ __('tardis::menu_builder.children_of', ['title' => $row['title']]) }}">
+                        @foreach ($row['children'] as $childRow)
+                            <li wire:sort:item="{{ $childRow['id'] }}" wire:key="menu-{{ $childRow['id'] }}" data-menu-item="{{ $childRow['id'] }}" class="rounded-box border border-base-300 bg-base-200/40">
+                                @include('tardis::partials.menu-builder-row', ['row' => $childRow, 'rows' => $rows, 'child' => true])
+                            </li>
+                        @endforeach
+                    </ul>
+                </li>
+            @endforeach
+        </ul>
     </x-tardis::card>
 
     <x-tardis::card :title="__('tardis::menu_builder.add_link')">

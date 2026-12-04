@@ -21,4 +21,9 @@ return [
     'permission' => 'Ability required (optional)',
     'new_tab' => 'Open in a new tab',
     'invalid_link' => 'Enter a title and an http(s) or root-relative URL.',
+    'drag_hint' => 'Drag an item by its handle to re-order it, or drop it onto another item to list it underneath. The arrows and the parent list do the same without dragging.',
+    'drag' => 'Drag to move',
+    'parent' => 'Parent item',
+    'top_level' => 'Top level',
+    'children_of' => 'Items under :title',
 ];

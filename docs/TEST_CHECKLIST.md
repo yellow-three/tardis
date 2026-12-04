@@ -121,7 +121,7 @@ Her tipi bir BREAD'de ekleyip **ekle → düzenle → oku → boş bırak → ge
 
 ## 9. Menü, temalar, görünüm
 
-- [ ] **Menü oluşturucu** (`manage menus`): öğe gizleme/gösterme, yeniden adlandırma, bölüm değiştirme, yukarı/aşağı taşıma sidebar'a **anında** yansıyor. "Varsayılanlara dön" her şeyi eski haline getiriyor.
+- [ ] **Menü oluşturucu** (`manage menus`): öğe gizleme/gösterme, yeniden adlandırma, bölüm değiştirme, yukarı/aşağı taşıma, tutamaktan sürükleyip sıralama ve bir öğeyi başka bir öğenin üzerine bırakıp altına yerleştirme (bir seviye; üst öğe listesiyle de) sidebar'a **anında** yansıyor. Altına öğe konan bir öğe grubun ilk satırında kendi bağlantısını gösteriyor. "Varsayılanlara dön" her şeyi eski haline getiriyor.
 - [ ] **Özel bağlantı**: `https://…` ve `/yol` kabul ediliyor; `javascript:`, `data:`, `//x.com` ve boş başlık **reddediliyor**. "Yeni sekmede aç" çalışıyor. Yetki girilince başkaları görmüyor.
 - [ ] **Temalar** (`manage appearance`): özel tema oluşturma (ad, etiket, şema, renkler), kaydedince seçicide görünüyor; **yerleşik temanın üzerine yazılamıyor** (kopyalanabiliyor); geçersiz renk (`red;}`) **reddediliyor**; özel tema silinebiliyor.
 - [ ] Header'daki tema düğmesi **Açık → Koyu → Sistem** sırasıyla dönüyor; seçim yenilemede ve başka cihazda **korunuyor**. Sayfa ilk açılırken yanlış tema yanıp sönmüyor.

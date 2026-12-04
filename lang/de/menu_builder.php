@@ -21,4 +21,9 @@ return [
     'permission' => 'Erforderliche Berechtigung (optional)',
     'new_tab' => 'In neuem Tab öffnen',
     'invalid_link' => 'Geben Sie einen Titel und eine http(s)- oder Root-relative URL ein.',
+    'drag_hint' => 'Ziehen Sie einen Eintrag am Griff, um ihn umzusortieren, oder legen Sie ihn auf einem anderen Eintrag ab, um ihn darunter einzuordnen. Die Pfeile und die Liste der übergeordneten Einträge tun dasselbe ohne Ziehen.',
+    'drag' => 'Zum Verschieben ziehen',
+    'parent' => 'Übergeordneter Eintrag',
+    'top_level' => 'Oberste Ebene',
+    'children_of' => 'Einträge unter :title',
 ];
