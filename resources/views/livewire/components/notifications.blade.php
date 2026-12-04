@@ -55,16 +55,16 @@ new class extends Component
     $bellLabel = $unreadCount > 0 ? __('tardis::shell.notification_center.unread', ['count' => $unreadCount]) : __('tardis::shell.notifications');
 @endphp
 
-<div class="dropdown dropdown-end" wire:poll.60s.visible>
-    <div tabindex="0" role="button" class="btn btn-ghost btn-circle btn-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary" aria-label="{{ $bellLabel }}">
+<div class="dropdown dropdown-end" wire:poll.60s.visible data-tardis-notifications>
+    <div tabindex="0" role="button" data-tardis-notifications-bell class="btn btn-ghost btn-circle btn-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary" aria-label="{{ $bellLabel }}">
         <div class="indicator">
             <x-tardis::icon name="ui.bell" class="w-5 h-5" />
             @if ($unreadCount > 0)
-                <span class="badge badge-primary badge-xs indicator-item">{{ $unreadCount > 99 ? '99+' : $unreadCount }}</span>
+                <span class="badge badge-primary badge-xs indicator-item" data-tardis-notifications-count>{{ $unreadCount > 99 ? '99+' : $unreadCount }}</span>
             @endif
         </div>
     </div>
-    <div tabindex="0" class="dropdown-content z-40 mt-3 w-80 rounded-box border border-base-300 bg-base-100 shadow-lg">
+    <div tabindex="0" class="dropdown-content z-40 mt-3 w-80 rounded-box border border-base-300 bg-base-100 shadow-lg" data-tardis-notifications-panel>
         <div class="flex items-center justify-between border-b border-base-300 px-4 py-2">
             <span class="text-sm font-semibold">{{ __('tardis::shell.notifications') }}</span>
             @if ($unreadCount > 0)

@@ -61,12 +61,12 @@
                 </div>
 
                 @php($savedViews = $this->savedViews)
-                <div class="dropdown dropdown-end ms-auto">
-                    <div tabindex="0" role="button" class="btn btn-ghost gap-1">
+                <div class="dropdown dropdown-end ms-auto" data-tardis-views>
+                    <div tabindex="0" role="button" class="btn btn-ghost gap-1" data-tardis-views-toggle>
                         <x-tardis::icon name="bookmark" class="w-4 h-4" />
                         {{ __('tardis::bread.views.title') }}
                     </div>
-                    <div tabindex="0" class="dropdown-content z-30 mt-2 w-72 rounded-box border border-base-300 bg-base-100 p-3 shadow-lg">
+                    <div tabindex="0" class="dropdown-content z-30 mt-2 w-72 rounded-box border border-base-300 bg-base-100 p-3 shadow-lg" data-tardis-views-panel>
                         @if ($savedViews === [])
                             <p class="mb-2 text-sm text-base-content/60">{{ __('tardis::bread.views.none') }}</p>
                         @else
@@ -237,10 +237,10 @@
                                                 @php($inlineShown = $value ?? '-')
                                                 @php($inlineType = ($field['type'] ?? 'text') === 'number' ? 'number' : 'text')
                                                 @php($inlineLabel = __('tardis::bread.edit_inline', ['field' => $field['label'] ?? $fieldName]))
-                                                <div x-data="{ editing: false, value: @js($value) }">
-                                                    <button type="button" x-show="! editing" x-on:click="editing = true; $nextTick(() => $refs.input.focus())" class="cursor-text border-b border-dashed border-base-content/30 text-start" aria-label="{{ $inlineLabel }}">{{ $inlineShown }}</button>
+                                                <div x-data="{ editing: false, value: @js($value) }" data-inline-field="{{ $fieldName }}" data-inline-id="{{ $row->getKey() }}">
+                                                    <button type="button" x-show="! editing" x-on:click="editing = true; $nextTick(() => $refs.input.focus())" class="cursor-text border-b border-dashed border-base-content/30 text-start" aria-label="{{ $inlineLabel }}" data-inline-display>{{ $inlineShown }}</button>
                                                     <form x-show="editing" x-cloak x-on:submit.prevent="$wire.updateInline(@js($inlineKey), @js($fieldName), value).then((saved) => { if (saved) editing = false })" x-on:keydown.escape="editing = false">
-                                                        <input x-ref="input" x-model="value" type="{{ $inlineType }}" class="input input-xs w-full" aria-label="{{ $inlineLabel }}" />
+                                                        <input x-ref="input" x-model="value" type="{{ $inlineType }}" class="input input-xs w-full" aria-label="{{ $inlineLabel }}" data-inline-input />
                                                     </form>
                                                 </div>
                                             @elseif (! empty($field['translatable']))

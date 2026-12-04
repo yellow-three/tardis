@@ -20,6 +20,7 @@ Test verisi için isteğe bağlı: `tardis.system.demo.enabled=true` yapıp yaln
 - [ ] Çıkış (Logout) çalışıyor; sonra geri tuşuyla panel sayfası **açılmıyor**.
 - [ ] "Şifremi unuttum" ve şifre sıfırlama sayfaları açılıyor (e-posta gönderimi host'un ayarına bağlı).
 - [ ] Giriş yapmadan `/admin/dashboard`, `/admin/media/1/edit`, `/admin/users` doğrudan açılınca giriş sayfasına yönleniyor.
+- [ ] Giriş sayfasındaki dil seçici sayfayı Arapça'ya geçiriyor; metinler Arapça ve `<html>` `dir="rtl"`/`lang="ar"` oluyor. İngilizce'ye dönünce `dir="ltr"` geri geliyor. (Tarayıcı testi: `tests/Browser/LoginLocaleFlowTest.php`)
 
 ## 2. Yetkiler (en önemli bölüm)
 
@@ -62,6 +63,9 @@ Bir BREAD üzerinde:
 - [ ] **Sıralama**: başlığa tıklayınca artan, tekrar tıklayınca azalan; ok işareti doğru. Sıralanamaz işaretli sütun tıklanamıyor.
 - [ ] **Sayfa boyutu** (10/15/25/50/100) değişiyor; sayfa numaraları doğru.
 - [ ] **Filtreler**: sütun filtresi ve tanımlı adlandırılmış filtreler sonucu daraltıyor, temizlenince geri geliyor.
+- [ ] **Kaydedilmiş görünümler**: arama/filtre uygulayıp ad vererek kaydedince görünüm listede çıkıyor; filtreler temizlenip görünüm seçilince aynı filtre geri geliyor. (Tarayıcı testi: `tests/Browser/SavedViewsFlowTest.php`)
+- [ ] **Satır içi düzenleme**: `inline` işaretli sütunda hücreye tıklayıp değeri değiştirince kaydediliyor; sayfa yenilenince yeni değer kalıyor. (Tarayıcı testi: `tests/Browser/InlineEditFlowTest.php`)
+- [ ] **Dışa aktar**: CSV ve XLSX düğmeleri dosya indiriyor; XLSX indirmesi `.xlsx` adıyla tamamlanıyor. (Tarayıcı testi: `tests/Browser/XlsxExportFlowTest.php`)
 - [ ] **İlişki kolonları** (varsa) doğru değeri gösteriyor; çok kayıtlı listede "yüksek sorgu sayısı" uyarısı çıkıyorsa not edin.
 - [ ] **Soft delete** (modelde varsa): "Silinenler" seçimi (gizle / dahil / yalnız silinenler), **Geri yükle**, **Kalıcı sil** (onaylı) çalışıyor.
 - [ ] **Toplu işlem**: birkaç satır işaretlenince çubuk çıkıyor; toplu silme yalnızca işaretlenenleri siliyor. Yetkin olmayan satıra işlem yapılamıyor.
@@ -134,6 +138,8 @@ Her tipi bir BREAD'de ekleyip **ekle → düzenle → oku → boş bırak → ge
 - [ ] **Users**: kullanıcıya rol atama/kaldırma çalışıyor; kendi `super-admin` rolünü kaldırıp panelden kilitlenme riskine karşı uyarı/engel var mı not edin.
 - [ ] **Aktivite günlüğü**: BREAD'de oluşturma/güncelleme/silme kayıtları düşüyor. **Parola ve gizli alanlar log'a yazılmıyor.**
 - [ ] **Arama** (`/admin/search`): yetkin olmayan kaynaklar sonuçta **çıkmıyor**.
+- [ ] **Komut paleti** (`Ctrl/Meta+K`): açılıyor, menü öğesi adına göre filtreliyor, seçilen öğe ilgili sayfaya götürüyor, `Escape` kapatıyor. (Tarayıcı testi: `tests/Browser/CommandPaletteFlowTest.php`)
+- [ ] **Bildirim merkezi**: zil açılıyor, kullanıcıya gelen bildirim görünüyor, okununca okunmamış sayısı/rozet güncelleniyor. (Tarayıcı testi: `tests/Browser/NotificationCenterFlowTest.php`)
 
 ## 11. Plugin'ler
 
@@ -164,6 +170,7 @@ Her tipi bir BREAD'de ekleyip **ekle → düzenle → oku → boş bırak → ge
 - [ ] Yalnızca **klavye** ile giriş, menü gezinmesi ve form doldurma yapılabiliyor; odak görünür.
 - [ ] Koyu ve açık temada metin okunuyor (kontrast), her iki temada da tüm ekranlar bozuk görünmüyor.
 - [ ] Ekran okuyucu için düğmelerde ve sıralama başlıklarında anlamlı etiket var (basit kontrol).
+- [ ] Panel dili Arapça seçilince dashboard `dir="rtl"` oluyor ve sidebar sağ tarafa yerleşiyor. (Tarayıcı testi: `tests/Browser/RtlLayoutFlowTest.php`)
 
 ## 15. Güvenlik denemeleri (kendi test ortamınızda)
 
