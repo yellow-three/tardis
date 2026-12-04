@@ -124,7 +124,7 @@ Filters change something the panel already shows. Only enabled plugins run, and 
 - **`FilterMenuItems`** — `filterMenuItems(Collection $items): Collection`, called from `MenuManager`.
 - **`FilterWidgets`** — `filterWidgets(Collection $widgets): Collection`, called from `WidgetManager`.
 - **`FilterMedia`** — `filterMedia(Collection $items): Collection`, called from `MediaManager::listFiles()`, so the media browser and every media picker see the same filtered list. Each item carries `type`, `name`, `path`, `relative_path`, `size`, `url` and `last_modified`.
-- **`FilterLayouts`** — `filterLayouts(array $layout, string $screen): array`, called by `BreadLayoutResolver` for the BREAD `list`, `read`, `edit` and `add` screens. `$layout` holds that screen's entries (edit/add receive the edit tabs). Return the entries in the order the screen should render them. A name the definition does not declare, or a field the screen is not allowed to show, is ignored.
+- **`FilterLayouts`** — `filterLayout(array $fields, string $slug, string $screen): array`, called by `BreadLayoutResolver` for the BREAD `list`, `read`, `edit` and `add` screens. `$fields` is the ordered list of field arrays the screen is about to show, `$slug` names the BREAD, and `$screen` is one of `list`, `read`, `edit` or `add`. Return the list the screen should show: a plugin may reorder entries or leave some out, but it cannot add a field and it cannot change a field's `name` or `type`. The screen's permission check still runs first.
 
 ```php
 use Tardis\Contracts\Plugins\Features\Filter\FilterMedia;
@@ -144,7 +144,26 @@ class ImageOnlyMedia implements GenericPlugin, FilterMedia
 }
 ```
 
-A plugin may declare other plugin names in an optional `dependencies()` method. The Plugins screen shows each name as installed and enabled, installed but disabled, or missing; `PluginManager::getPluginInfo()` returns the same list for code that needs it:
+```php
+use Tardis\Contracts\Plugins\Features\Filter\FilterLayouts;
+
+class HideStatusFromThePostList implements GenericPlugin, FilterLayouts
+{
+    public function name(): string { return 'Hide status'; }
+    public function description(): string { return 'Leaves the status column out of the post list.'; }
+
+    public function filterLayout(array $fields, string $slug, string $screen): array
+    {
+        if ($slug !== 'posts' || $screen !== 'list') {
+            return $fields;
+        }
+
+        return array_values(array_filter($fields, fn (array $field) => $field['name'] !== 'status'));
+    }
+}
+```
+
+A plugin may declare other plugin names in an optional `dependencies()` method. The Plugins screen shows each name with its status as text (enabled, disabled or missing); `PluginManager::getPluginInfo()` returns `dependencies` as a list of `['name' => string, 'status' => 'enabled'|'disabled'|'missing']`, computed by the plugin manager:
 
 ```php
 public function dependencies(): array
