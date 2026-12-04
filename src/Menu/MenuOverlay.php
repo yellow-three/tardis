@@ -13,11 +13,12 @@ use Tardis\Support\SafeUrl;
 /**
  * What an administrator changed about the sidebar, kept in
  * storage/tardis/menus.json on top of the items code defines: hide, rename,
- * re-section, re-order, and add links of their own. Code-defined items are
+ * re-section, re-order, place one item under another, and add links of their
+ * own. Code-defined items are
  * never edited; deleting the file restores the original menu.
  *
  * File shape:
- *   { "items":  { "<item id>": { "hidden": true, "title": "…", "order": 5, "section": "…" } },
+ *   { "items":  { "<item id>": { "hidden": true, "title": "…", "order": 5, "section": "…", "parent": "<item id>" } },
  *     "custom": [ { "id": "custom-ab12", "title": "…", "url": "…", "icon": "…", "section": "…",
  *                   "order": 90, "permission": null, "new_tab": false } ] }
  *
@@ -59,31 +60,60 @@ class MenuOverlay
      * Change one code-defined item. Unknown keys are ignored; an empty change
      * removes the entry.
      *
-     * @param  array<string, mixed>  $changes  hidden, title, order, section
+     * "parent" is the id of a top-level item to list this one under; the menu
+     * applies it only while that item exists and is not a child itself.
+     *
+     * @param  array<string, mixed>  $changes  hidden, title, order, section, parent
      */
     public function change(string $id, array $changes): void
     {
-        $this->update(function (array $data) use ($id, $changes) {
-            $entry = $data['items'][$id] ?? [];
+        $this->changeMany([$id => $changes]);
+    }
 
-            foreach ($changes as $key => $value) {
-                match ($key) {
-                    'hidden' => $value ? $entry['hidden'] = true : $this->forgetKey($entry, 'hidden'),
-                    'title' => $this->title($value, $entry),
-                    'section' => is_string($value) && trim($value) !== '' ? $entry['section'] = mb_substr(trim($value), 0, 120) : $this->forgetKey($entry, 'section'),
-                    'order' => is_numeric($value) ? $entry['order'] = (int) $value : $this->forgetKey($entry, 'order'),
-                    default => null,
-                };
-            }
-
-            if ($entry === []) {
-                unset($data['items'][$id]);
-            } else {
-                $data['items'][$id] = $entry;
+    /**
+     * Change several items in one write, as change() would one by one; a
+     * drag that renumbers a whole list then takes the lock once.
+     *
+     * @param  array<string, array<string, mixed>>  $changes  item id => changes
+     */
+    public function changeMany(array $changes): void
+    {
+        $this->update(function (array $data) use ($changes) {
+            foreach ($changes as $id => $itemChanges) {
+                $data = $this->applyChange($data, (string) $id, $itemChanges);
             }
 
             return $data;
         });
+    }
+
+    /**
+     * @param  array{items: array<string, mixed>, custom: array<int, mixed>}  $data
+     * @param  array<string, mixed>  $changes
+     * @return array{items: array<string, mixed>, custom: array<int, mixed>}
+     */
+    protected function applyChange(array $data, string $id, array $changes): array
+    {
+        $entry = $data['items'][$id] ?? [];
+
+        foreach ($changes as $key => $value) {
+            match ($key) {
+                'hidden' => $value ? $entry['hidden'] = true : $this->forgetKey($entry, 'hidden'),
+                'title' => $this->title($value, $entry),
+                'section' => is_string($value) && trim($value) !== '' ? $entry['section'] = mb_substr(trim($value), 0, 120) : $this->forgetKey($entry, 'section'),
+                'order' => is_numeric($value) ? $entry['order'] = (int) $value : $this->forgetKey($entry, 'order'),
+                'parent' => is_string($value) && trim($value) !== '' && trim($value) !== $id ? $entry['parent'] = mb_substr(trim($value), 0, 255) : $this->forgetKey($entry, 'parent'),
+                default => null,
+            };
+        }
+
+        if ($entry === []) {
+            unset($data['items'][$id]);
+        } else {
+            $data['items'][$id] = $entry;
+        }
+
+        return $data;
     }
 
     /**

@@ -21,4 +21,9 @@ return [
     'permission' => 'Gerekli yetki (isteğe bağlı)',
     'new_tab' => 'Yeni sekmede aç',
     'invalid_link' => 'Bir başlık ve http(s) ya da kökten başlayan bir URL girin.',
+    'drag_hint' => 'Bir öğeyi tutamağından sürükleyerek sıralayın ya da altında listelemek için başka bir öğenin üzerine bırakın. Oklar ve üst öğe listesi aynı işi sürüklemeden yapar.',
+    'drag' => 'Taşımak için sürükleyin',
+    'parent' => 'Üst öğe',
+    'top_level' => 'En üst düzey',
+    'children_of' => ':title altındaki öğeler',
 ];

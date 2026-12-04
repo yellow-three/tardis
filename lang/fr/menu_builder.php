@@ -21,4 +21,9 @@ return [
     'permission' => 'Autorisation requise (facultatif)',
     'new_tab' => 'Ouvrir dans un nouvel onglet',
     'invalid_link' => 'Saisissez un titre et une URL http(s) ou relative à la racine.',
+    'drag_hint' => 'Faites glisser un élément par sa poignée pour le réordonner, ou déposez-le sur un autre élément pour le placer en dessous. Les flèches et la liste des éléments parents font de même sans glisser.',
+    'drag' => 'Glisser pour déplacer',
+    'parent' => 'Élément parent',
+    'top_level' => 'Premier niveau',
+    'children_of' => 'Éléments sous :title',
 ];

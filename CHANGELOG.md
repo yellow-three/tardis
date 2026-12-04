@@ -6,6 +6,11 @@ All notable changes to this package. The format follows [Keep a Changelog](https
 
 ### Added
 - Rules for the rows of `repeater` and `has_many` fields: each entry in `fields` takes its own `validation`, `validation_add` or `validation_edit`. The panel form and the JSON API apply them, and the form shows the row number next to the error. Rules already written there were ignored until now (R70).
+- The menu builder re-orders sidebar items by dragging them by a handle, and places an item under another one by dropping it there, one level deep. A parent list and the arrow buttons do the same without dragging. The choice is stored as `parent` in `storage/tardis/menus.json` (R58).
+
+### Fixed
+- A sidebar item with children of its own still links to its own page: it is listed again as the first entry of its group. Before, the group heading had no link, so the page could only be reached by its address.
+- Children the menu builder hides no longer show in the sidebar.
 
 ## [1.0.1] - 2026-12-03
 
