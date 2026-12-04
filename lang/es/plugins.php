@@ -19,6 +19,9 @@ return [
     'dependency_enabled' => 'Instalado y activado',
     'dependency_disabled' => 'Instalado pero desactivado',
     'dependency_missing' => 'No instalado',
+    'dependency_status_enabled' => 'activado',
+    'dependency_status_disabled' => 'desactivado',
+    'dependency_status_missing' => 'faltante',
     'types' => [
         'authentication' => 'Autenticación',
         'authorization' => 'Permisos',

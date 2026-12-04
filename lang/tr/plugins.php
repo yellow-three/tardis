@@ -19,6 +19,9 @@ return [
     'dependency_enabled' => 'Kurulu ve etkin',
     'dependency_disabled' => 'Kurulu ama devre dışı',
     'dependency_missing' => 'Kurulu değil',
+    'dependency_status_enabled' => 'etkin',
+    'dependency_status_disabled' => 'devre dışı',
+    'dependency_status_missing' => 'eksik',
     'types' => [
         'authentication' => 'Kimlik',
         'authorization' => 'İzin',

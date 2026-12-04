@@ -7,16 +7,20 @@ namespace Tardis\Contracts\Plugins\Features\Filter;
 interface FilterLayouts
 {
     /**
-     * Change the field entries one BREAD screen renders.
+     * Change the fields one BREAD screen is about to show.
      *
-     * $screen is one of "list", "read", "edit" or "add"; $layout holds that
-     * screen's entries from layout (field names, field overrides, or edit
-     * tabs). Entries naming a field the definition does not have, or a field
-     * the screen does not show, are ignored: a filter may reorder or remove
-     * what the definition allows, never reveal a hidden column.
+     * $fields is the ordered list of field arrays the screen built, exactly as
+     * it is about to render them. $slug is the BREAD slug and $screen is one of
+     * "list", "read", "edit" or "add". Return the list the screen should show.
      *
-     * @param  array<int, mixed>  $layout
-     * @return array<int, mixed>
+     * A plugin may reorder entries or remove them, but it may never add a field
+     * and it may never change a field's name or type: the resolver keeps only
+     * the entries the screen passed in and merges any overrides over the
+     * original entry. The screen's permission check still runs first, so a
+     * filter is not a way to reveal a hidden column.
+     *
+     * @param  array<int, array<string, mixed>>  $fields
+     * @return array<int, array<string, mixed>>
      */
-    public function filterLayouts(array $layout, string $screen): array;
+    public function filterLayout(array $fields, string $slug, string $screen): array;
 }

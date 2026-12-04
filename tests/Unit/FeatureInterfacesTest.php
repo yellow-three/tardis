@@ -88,9 +88,9 @@ test('FilterMedia interface has filterMedia method', function () {
     expect($methods)->toContain('filterMedia');
 });
 
-test('FilterLayouts interface has filterLayouts method', function () {
+test('FilterLayouts interface has filterLayout method', function () {
     $reflection = new ReflectionClass(FilterLayouts::class);
     $methods = array_map(fn ($m) => $m->getName(), $reflection->getMethods());
 
-    expect($methods)->toContain('filterLayouts');
+    expect($methods)->toContain('filterLayout');
 });

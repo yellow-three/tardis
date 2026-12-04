@@ -228,7 +228,32 @@ new #[Title('tardis::shell.titles.bread')] #[Layout('tardis::layouts.admin')] cl
     #[Computed]
     public function layoutFields(): array
     {
-        return app(BreadLayoutResolver::class)->fields($this->bread, 'list');
+        $layout = $this->bread['layout'] ?? [];
+        $listLayout = $layout['list'] ?? $layout['browse'] ?? [];
+
+        if (! empty($listLayout) && is_array($listLayout)) {
+            $result = [];
+            foreach ($listLayout as $item) {
+                if (is_string($item)) {
+                    $field = collect($this->visibleFields)->first(fn ($f) => ($f['name'] ?? null) === $item);
+                    if ($field) {
+                        $result[] = $field;
+                    }
+                } elseif (is_array($item) && isset($item['name'])) {
+                    $field = collect($this->visibleFields)->first(fn ($f) => ($f['name'] ?? null) === $item['name']);
+                    if ($field) {
+                        $result[] = array_merge($field, $item);
+                    } else {
+                        $result[] = $item;
+                    }
+                }
+            }
+            if (! empty($result)) {
+                return app(BreadLayoutResolver::class)->filter($result, $this->slug, 'list');
+            }
+        }
+
+        return app(BreadLayoutResolver::class)->filter($this->visibleFields, $this->slug, 'list');
     }
 
     #[Computed]

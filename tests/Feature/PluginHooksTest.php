@@ -51,7 +51,7 @@ class R59MediaFilterPlugin implements FilterMedia, GenericPlugin
 
 class R59LayoutFilterPlugin implements FilterLayouts, GenericPlugin
 {
-    /** @var (Closure(array, string): array)|null */
+    /** @var (Closure(array, string, string): array)|null */
     public static ?Closure $filter = null;
 
     public function name(): string
@@ -64,9 +64,30 @@ class R59LayoutFilterPlugin implements FilterLayouts, GenericPlugin
         return 'fixture';
     }
 
-    public function filterLayouts(array $layout, string $screen): array
+    public function filterLayout(array $fields, string $slug, string $screen): array
     {
-        return self::$filter !== null ? (self::$filter)($layout, $screen) : $layout;
+        return self::$filter !== null ? (self::$filter)($fields, $slug, $screen) : $fields;
+    }
+}
+
+class R59SecondLayoutFilterPlugin implements FilterLayouts, GenericPlugin
+{
+    /** @var (Closure(array, string, string): array)|null */
+    public static ?Closure $filter = null;
+
+    public function name(): string
+    {
+        return 'Second layout filter';
+    }
+
+    public function description(): string
+    {
+        return 'fixture';
+    }
+
+    public function filterLayout(array $fields, string $slug, string $screen): array
+    {
+        return self::$filter !== null ? (self::$filter)($fields, $slug, $screen) : $fields;
     }
 }
 
@@ -85,7 +106,7 @@ class R59DependencyPlugin implements GenericPlugin
     /** @return array<int|string, mixed> */
     public function dependencies(): array
     {
-        return ['base', '', 'base', 42, 'theme' => '^2.0', null];
+        return ['base', 'off', '', 'base', 42, 'theme' => '^2.0', null];
     }
 }
 
@@ -107,6 +128,7 @@ class R59AllowAllPlugin implements AuthorizationPlugin
 beforeEach(function () {
     R59MediaFilterPlugin::$filter = null;
     R59LayoutFilterPlugin::$filter = null;
+    R59SecondLayoutFilterPlugin::$filter = null;
 
     Schema::create('r59_hook_posts', function (Blueprint $table) {
         $table->id();
@@ -128,6 +150,12 @@ function r59BreadSource(array $definition): string
     $source->save($definition);
 
     return $path;
+}
+
+/** The field names of a screen's resolved list, in order. */
+function r59Names(array $fields): array
+{
+    return array_column($fields, 'name');
 }
 
 test('an enabled FilterMedia plugin filters the library listing', function () {
@@ -168,94 +196,118 @@ test('a disabled FilterMedia plugin leaves the library listing alone', function 
     expect($names)->toBe(['drop.jpg', 'keep.jpg']);
 });
 
-test('the layout resolver passes the screen and applies plugins in order', function () {
+test('the layout resolver passes the slug and screen and runs plugins in order', function () {
     $plugins = app(PluginManager::class);
-    $plugins->register('layout-filter', R59LayoutFilterPlugin::class);
-    $plugins->enable('layout-filter');
+    $plugins->register('first', R59LayoutFilterPlugin::class);
+    $plugins->register('second', R59SecondLayoutFilterPlugin::class);
+    $plugins->enable('first');
+    $plugins->enable('second');
 
-    $screens = [];
-    R59LayoutFilterPlugin::$filter = function (array $layout, string $screen) use (&$screens): array {
-        $screens[] = $screen;
+    $calls = [];
+    R59LayoutFilterPlugin::$filter = function (array $fields, string $slug, string $screen) use (&$calls): array {
+        $calls[] = 'first:'.$slug.':'.$screen;
 
-        return array_reverse($layout);
+        return $fields;
+    };
+    R59SecondLayoutFilterPlugin::$filter = function (array $fields, string $slug, string $screen) use (&$calls): array {
+        $calls[] = 'second:'.$slug.':'.$screen;
+
+        return array_reverse($fields);
     };
 
-    $bread = [
-        'fields' => [
-            ['name' => 'title', 'type' => 'text', 'browse' => true],
-            ['name' => 'body', 'type' => 'text', 'browse' => true],
-        ],
-        'layout' => ['list' => ['body', 'title']],
+    $fields = [
+        ['name' => 'title', 'type' => 'text'],
+        ['name' => 'body', 'type' => 'text'],
     ];
 
-    $fields = app(BreadLayoutResolver::class)->fields($bread, 'list');
+    $result = app(BreadLayoutResolver::class)->filter($fields, 'posts', 'list');
 
-    expect(array_column($fields, 'name'))->toBe(['title', 'body'])
-        ->and($screens)->toBe(['list']);
+    expect(r59Names($result))->toBe(['body', 'title'])
+        ->and($calls)->toBe(['first:posts:list', 'second:posts:list']);
 });
 
-test('a plugin cannot reveal a field missing from the definition', function () {
+test('a plugin cannot add a field the screen did not pass in', function () {
     $plugins = app(PluginManager::class);
     $plugins->register('layout-filter', R59LayoutFilterPlugin::class);
     $plugins->enable('layout-filter');
 
-    R59LayoutFilterPlugin::$filter = fn (array $layout, string $screen): array => ['ghost', 'title'];
-
-    $bread = [
-        'fields' => [['name' => 'title', 'type' => 'text', 'browse' => true]],
-        'layout' => ['list' => ['title']],
+    R59LayoutFilterPlugin::$filter = fn (array $fields, string $slug, string $screen): array => [
+        ['name' => 'ghost', 'type' => 'text'],
+        ['name' => 'title', 'type' => 'text'],
     ];
 
-    expect(array_column(app(BreadLayoutResolver::class)->fields($bread, 'list'), 'name'))->toBe(['title']);
+    $fields = [['name' => 'title', 'type' => 'text']];
+
+    expect(r59Names(app(BreadLayoutResolver::class)->filter($fields, 'posts', 'list')))->toBe(['title']);
 });
 
-test('a plugin may empty a screen without the definition fields coming back', function () {
+test('a plugin may empty a screen', function () {
     $plugins = app(PluginManager::class);
     $plugins->register('layout-filter', R59LayoutFilterPlugin::class);
     $plugins->enable('layout-filter');
 
-    R59LayoutFilterPlugin::$filter = fn (array $layout, string $screen): array => [];
+    R59LayoutFilterPlugin::$filter = fn (array $fields, string $slug, string $screen): array => [];
 
-    $bread = [
-        'fields' => [
-            ['name' => 'title', 'type' => 'text', 'browse' => true],
-            ['name' => 'body', 'type' => 'text', 'browse' => true],
-        ],
-        'layout' => ['list' => ['title', 'body']],
+    $fields = [
+        ['name' => 'title', 'type' => 'text'],
+        ['name' => 'body', 'type' => 'text'],
     ];
 
-    expect(app(BreadLayoutResolver::class)->fields($bread, 'list'))->toBe([]);
+    expect(app(BreadLayoutResolver::class)->filter($fields, 'posts', 'list'))->toBe([]);
 });
 
-test('a screen with no layout of its own falls back to every field it may show', function () {
-    $bread = [
-        'fields' => [
-            ['name' => 'title', 'type' => 'text', 'browse' => true],
-            ['name' => 'secret', 'type' => 'text', 'browse' => false],
-        ],
-        'layout' => [],
+test('with no plugin the resolver returns exactly the list the screen built', function () {
+    $fields = [
+        ['name' => 'title', 'type' => 'text'],
+        ['name' => 'ghost', 'type' => 'text'],
+        ['name' => 'title', 'type' => 'text'],
     ];
 
-    expect(array_column(app(BreadLayoutResolver::class)->fields($bread, 'list'), 'name'))->toBe(['title']);
+    expect(app(BreadLayoutResolver::class)->filter($fields, 'posts', 'list'))->toBe($fields);
 });
 
-test('a name-keyed layout keeps its order and per-column overrides', function () {
-    $bread = [
-        'fields' => [
-            ['name' => 'title', 'type' => 'text', 'browse' => true, 'label' => 'Title'],
-            ['name' => 'body', 'type' => 'text', 'browse' => true, 'label' => 'Body'],
-        ],
-        'layout' => ['list' => ['body' => ['label' => 'Copy'], 'title' => []]],
+test('a plugin merge keeps the original name and type', function () {
+    $plugins = app(PluginManager::class);
+    $plugins->register('layout-filter', R59LayoutFilterPlugin::class);
+    $plugins->enable('layout-filter');
+
+    R59LayoutFilterPlugin::$filter = fn (array $fields, string $slug, string $screen): array => [
+        ['name' => 'title', 'type' => 'number', 'label' => 'Headline'],
+        'body',
     ];
 
-    $fields = app(BreadLayoutResolver::class)->fields($bread, 'list');
+    $fields = [
+        ['name' => 'title', 'type' => 'text', 'label' => 'Title'],
+        ['name' => 'body', 'type' => 'text', 'label' => 'Body'],
+    ];
 
-    expect(array_column($fields, 'name'))->toBe(['body', 'title'])
-        ->and($fields[0]['label'])->toBe('Copy')
-        ->and($fields[1]['label'])->toBe('Title');
+    $result = app(BreadLayoutResolver::class)->filter($fields, 'posts', 'list');
+
+    expect($result[0]['name'])->toBe('title')
+        ->and($result[0]['type'])->toBe('text')
+        ->and($result[0]['label'])->toBe('Headline')
+        ->and($result[1])->toBe($fields[1]);
 });
 
-test('the list, read, edit and add screens resolve their layout through plugins', function () {
+test('a nameless entry passes through when the plugin leaves it in place', function () {
+    $plugins = app(PluginManager::class);
+    $plugins->register('layout-filter', R59LayoutFilterPlugin::class);
+    $plugins->enable('layout-filter');
+
+    R59LayoutFilterPlugin::$filter = fn (array $fields, string $slug, string $screen): array => array_reverse($fields);
+
+    $fields = [
+        ['name' => 'title', 'type' => 'text'],
+        ['label' => 'separator'],
+    ];
+
+    $result = app(BreadLayoutResolver::class)->filter($fields, 'posts', 'list');
+
+    expect($result[0])->toBe(['label' => 'separator'])
+        ->and(r59Names($result))->toBe(['title']);
+});
+
+test('the list, read, edit and add screens resolve their fields through plugins', function () {
     $breadPath = r59BreadSource([
         'slug' => 'posts',
         'model' => R59HookPost::class,
@@ -278,15 +330,11 @@ test('the list, read, edit and add screens resolve their layout through plugins'
     $plugins->enable('layout-filter');
 
     $seen = [];
-    R59LayoutFilterPlugin::$filter = function (array $layout, string $screen) use (&$seen): array {
-        $seen[] = $screen;
+    R59LayoutFilterPlugin::$filter = function (array $fields, string $slug, string $screen) use (&$seen): array {
+        $seen[$screen] = $slug;
+        $wanted = $screen === 'add' ? 'body' : 'title';
 
-        return match ($screen) {
-            'list', 'read' => ['title'],
-            'edit' => [['name' => 'Main', 'fields' => ['title']]],
-            'add' => [['name' => 'Main', 'fields' => ['body']]],
-            default => $layout,
-        };
+        return array_values(array_filter($fields, fn (array $field) => ($field['name'] ?? null) === $wanted));
     };
 
     $index = Livewire::test('tardis::pages.bread.index', ['slug' => 'posts'])->instance();
@@ -294,25 +342,150 @@ test('the list, read, edit and add screens resolve their layout through plugins'
     $edit = Livewire::test('tardis::pages.bread.edit', ['slug' => 'posts', 'id' => $record->id])->instance();
     $add = Livewire::test('tardis::pages.bread.create', ['slug' => 'posts'])->instance();
 
-    expect(array_column($index->layoutFields(), 'name'))->toBe(['title'])
-        ->and(array_column($read->layoutFields(), 'name'))->toBe(['title'])
-        ->and(array_column($edit->formfields(), 'name'))->toBe(['title'])
-        ->and(array_column($add->formfields(), 'name'))->toBe(['body'])
-        ->and($seen)->toContain('list', 'read', 'edit', 'add');
+    expect(r59Names($index->layoutFields()))->toBe(['title'])
+        ->and(r59Names($read->layoutFields()))->toBe(['title'])
+        ->and(r59Names($edit->formfields()))->toBe(['title'])
+        ->and(r59Names($add->formfields()))->toBe(['body'])
+        ->and(array_keys($seen))->toContain('list', 'read', 'edit', 'add')
+        ->and(array_unique(array_values($seen)))->toBe(['posts']);
 
     File::deleteDirectory($breadPath);
 });
 
-test('plugin dependencies are listed, normalised and shown on the plugins page', function () {
+test('without a plugin each screen keeps the field list master built', function () {
+    $breadPath = r59BreadSource([
+        'slug' => 'posts',
+        'model' => R59HookPost::class,
+        'name' => 'Posts',
+        'fields' => [
+            ['name' => 'title', 'type' => 'text', 'browse' => true, 'read' => true, 'edit' => true, 'add' => true],
+            ['name' => 'body', 'type' => 'text', 'browse' => true, 'read' => true, 'edit' => true, 'add' => true],
+            ['name' => 'secret', 'type' => 'text', 'browse' => false, 'read' => false, 'edit' => true, 'add' => true],
+        ],
+        'layout' => [
+            'list' => ['body', 'title'],
+            'view' => ['title', 'body'],
+            'edit' => [['name' => 'Main', 'fields' => ['body']]],
+        ],
+    ]);
+
+    $record = R59HookPost::create(['title' => 'Hello', 'body' => 'Copy']);
+
+    $index = Livewire::test('tardis::pages.bread.index', ['slug' => 'posts'])->instance();
+    $read = Livewire::test('tardis::pages.bread.read', ['slug' => 'posts', 'id' => $record->id])->instance();
+    $edit = Livewire::test('tardis::pages.bread.edit', ['slug' => 'posts', 'id' => $record->id])->instance();
+    $add = Livewire::test('tardis::pages.bread.create', ['slug' => 'posts'])->instance();
+
+    expect(r59Names($index->layoutFields()))->toBe(['body', 'title'])
+        ->and(r59Names($read->layoutFields()))->toBe(['title', 'body'])
+        // The form keeps every editable field in definition order; the edit
+        // tabs in the layout do not decide what the form shows.
+        ->and(r59Names($edit->formfields()))->toBe(['title', 'body', 'secret'])
+        ->and(r59Names($add->formfields()))->toBe(['title', 'body', 'secret']);
+
+    File::deleteDirectory($breadPath);
+});
+
+test('the list screen keeps a layout entry no visible field backs', function () {
+    $breadPath = r59BreadSource([
+        'slug' => 'posts',
+        'model' => R59HookPost::class,
+        'name' => 'Posts',
+        'fields' => [
+            ['name' => 'title', 'type' => 'text', 'browse' => true],
+        ],
+        'layout' => [
+            'list' => [['name' => 'ghost', 'type' => 'text', 'label' => 'Ghost']],
+        ],
+    ]);
+
+    $index = Livewire::test('tardis::pages.bread.index', ['slug' => 'posts'])->instance();
+
+    expect(r59Names($index->layoutFields()))->toBe(['ghost']);
+
+    File::deleteDirectory($breadPath);
+});
+
+test('a plugin may remove a required field and the record still saves without it', function () {
+    $breadPath = r59BreadSource([
+        'slug' => 'posts',
+        'model' => R59HookPost::class,
+        'name' => 'Posts',
+        'fields' => [
+            ['name' => 'title', 'type' => 'text', 'validation' => ['required'], 'edit' => true],
+            ['name' => 'body', 'type' => 'text', 'edit' => true],
+        ],
+        'layout' => [
+            'edit' => [['name' => 'Main', 'fields' => ['title', 'body']]],
+        ],
+    ]);
+
+    $record = R59HookPost::create(['title' => 'Original', 'body' => 'Old']);
+
+    $plugins = app(PluginManager::class);
+    $plugins->register('layout-filter', R59LayoutFilterPlugin::class);
+    $plugins->enable('layout-filter');
+
+    R59LayoutFilterPlugin::$filter = fn (array $fields, string $slug, string $screen): array => $screen === 'edit'
+        ? array_values(array_filter($fields, fn (array $field) => ($field['name'] ?? null) !== 'title'))
+        : $fields;
+
+    Livewire::test('tardis::pages.bread.edit', ['slug' => 'posts', 'id' => $record->id])
+        ->set('form.body', 'New')
+        ->call('save')
+        ->assertHasNoErrors();
+
+    $record->refresh();
+
+    expect($record->title)->toBe('Original')
+        ->and($record->body)->toBe('New');
+
+    File::deleteDirectory($breadPath);
+});
+
+test('a plugin that reorders the fields changes the render order', function () {
+    $breadPath = r59BreadSource([
+        'slug' => 'posts',
+        'model' => R59HookPost::class,
+        'name' => 'Posts',
+        'fields' => [
+            ['name' => 'title', 'type' => 'text', 'edit' => true],
+            ['name' => 'body', 'type' => 'text', 'edit' => true],
+        ],
+        'layout' => [],
+    ]);
+
+    $record = R59HookPost::create(['title' => 'Hello', 'body' => 'Copy']);
+
+    $plugins = app(PluginManager::class);
+    $plugins->register('layout-filter', R59LayoutFilterPlugin::class);
+    $plugins->enable('layout-filter');
+
+    R59LayoutFilterPlugin::$filter = fn (array $fields, string $slug, string $screen): array => array_reverse($fields);
+
+    $edit = Livewire::test('tardis::pages.bread.edit', ['slug' => 'posts', 'id' => $record->id])->instance();
+
+    expect(r59Names($edit->formfields()))->toBe(['body', 'title']);
+
+    File::deleteDirectory($breadPath);
+});
+
+test('plugin dependencies are listed with a computed status and shown as text', function () {
     $plugins = app(PluginManager::class);
     $plugins->register('allow-all', R59AllowAllPlugin::class);
     $plugins->enableByDefault('allow-all');
     $plugins->register('base', R59DependencyPlugin::class);
+    $plugins->enable('base');
+    $plugins->register('off', R59DependencyPlugin::class);
     $plugins->register('child', R59DependencyPlugin::class);
 
     $info = $plugins->getPluginInfo('child');
 
-    expect($info['dependencies'])->toBe(['base', 'theme']);
+    expect($info['dependencies'])->toBe([
+        ['name' => 'base', 'status' => 'enabled'],
+        ['name' => 'off', 'status' => 'disabled'],
+        ['name' => 'theme', 'status' => 'missing'],
+    ]);
 
     $user = new User;
     $user->forceFill(['id' => 1]);
@@ -320,6 +493,7 @@ test('plugin dependencies are listed, normalised and shown on the plugins page',
 
     Livewire::test('tardis::pages.plugins')
         ->assertSee(__('tardis::plugins.dependencies'))
-        ->assertSee('base')
-        ->assertSee('theme');
+        ->assertSee('base (enabled)')
+        ->assertSee('off (disabled)')
+        ->assertSee('theme (missing)');
 });

@@ -8,196 +8,151 @@ use Tardis\Contracts\Plugins\Features\Filter\FilterLayouts;
 use Tardis\Plugins\PluginManager;
 
 /**
- * Resolves the field entries a BREAD screen renders, after the enabled plugins
- * have had a chance to reorder or remove them.
+ * Passes the field list a BREAD screen is about to show through the enabled
+ * FilterLayouts plugins.
  *
- * The definition stays the source of truth: a plugin decides which of its
- * fields appear and in what order, but it cannot add a column the definition
- * does not declare or one the screen is not allowed to show. The builder and
- * the management screens read the raw definition instead, so filtering a
- * layout never writes a plugin's view back into the JSON file.
+ * The screen builds its own list exactly as it always did; this class only
+ * lets a plugin reorder or remove entries. A plugin cannot add a field, and it
+ * cannot change a field's name or type: the result is matched back to the
+ * screen's input. The definition stays the source of truth, so filtering a
+ * screen never writes a plugin's view back into the JSON file.
  */
 class BreadLayoutResolver
 {
     public function __construct(protected PluginManager $plugins) {}
 
     /**
-     * The field definitions for one screen, in the order it should render them.
+     * Run the screen's field list through every enabled plugin, in the order
+     * the plugins were registered.
      *
-     * @param  array<string, mixed>  $bread  the definition as the page sees it
+     * @param  array<int, array<string, mixed>>  $fields  exactly what the screen built
      * @return array<int, array<string, mixed>>
      */
-    public function fields(array $bread, string $screen): array
+    public function filter(array $fields, string $slug, string $screen): array
     {
-        $declared = [];
+        $plugins = $this->plugins->enabledWith(FilterLayouts::class);
 
-        foreach ((array) ($bread['fields'] ?? []) as $field) {
-            if (is_array($field) && isset($field['name'])) {
-                $declared[(string) $field['name']] = $field;
-            }
-        }
-
-        $source = $this->sourceLayout($bread, $screen);
-        $layout = $this->applyFilters($source, $screen);
-        $resolved = [];
-
-        foreach ($layout as $key => $entry) {
-            foreach ($this->namedFields($key, $entry, $screen) as $name => $override) {
-                $field = $declared[$name] ?? null;
-
-                if ($field === null || ! $this->visibleOn($field, $screen)) {
-                    continue;
-                }
-
-                $resolved[] = $override === null ? $field : array_merge($field, $override);
-            }
-        }
-
-        // A definition with no layout for this screen keeps the old "show every
-        // allowed field" behaviour. A layout that exists but leaves no field —
-        // because a plugin removed them or every entry is unknown — stays empty
-        // instead of quietly bringing back the columns that were filtered out.
-        return $resolved !== [] || $source !== [] ? $resolved : $this->fallbackFields($bread, $screen);
-    }
-
-    /**
-     * Apply every enabled FilterLayouts plugin to one screen's layout entries.
-     * Keys are left untouched: a definition may name its columns (name =>
-     * overrides) instead of listing names, and a plugin may preserve or replace
-     * that shape as it sees fit.
-     *
-     * @param  array<string, mixed>  $bread
-     * @return array<int|string, mixed>
-     */
-    public function layout(array $bread, string $screen): array
-    {
-        return $this->applyFilters($this->sourceLayout($bread, $screen), $screen);
-    }
-
-    /**
-     * Run the layout through the enabled plugins in registration order. A
-     * plugin that returns something other than an array (possible for a class
-     * compiled against an older contract) leaves the previous result in place
-     * instead of breaking the page.
-     *
-     * @param  array<int|string, mixed>  $layout
-     * @return array<int|string, mixed>
-     */
-    protected function applyFilters(array $layout, string $screen): array
-    {
-        foreach ($this->plugins->enabledWith(FilterLayouts::class) as $plugin) {
-            $filtered = $plugin->filterLayouts($layout, $screen);
-
-            if (is_array($filtered)) {
-                $layout = $filtered;
-            }
-        }
-
-        return $layout;
-    }
-
-    /**
-     * The layout key backing a screen. Edit and add share the edit grouping;
-     * the screen name still reaches the plugin so it can tell them apart.
-     *
-     * @param  array<string, mixed>  $bread
-     * @return array<int|string, mixed>
-     */
-    protected function sourceLayout(array $bread, string $screen): array
-    {
-        $layout = (array) ($bread['layout'] ?? []);
-
-        $entries = match ($screen) {
-            'list' => $layout['list'] ?? $layout['browse'] ?? [],
-            'read' => $layout['view'] ?? $layout['read'] ?? [],
-            'edit', 'add' => $layout['edit'] ?? [],
-            default => [],
-        };
-
-        return is_array($entries) ? $entries : [];
-    }
-
-    /**
-     * Name => override for every field an entry mentions. On the form screens
-     * a top-level entry is an edit tab, so its `fields` are the actual fields;
-     * the other screens name fields directly.
-     *
-     * @return array<string, array<string, mixed>|null>
-     */
-    protected function namedFields(int|string $key, mixed $entry, string $screen): array
-    {
-        if (($screen === 'edit' || $screen === 'add')
-            && is_array($entry)
-            && ! isset($entry['type'])
-            && isset($entry['fields'])
-            && is_array($entry['fields'])) {
-            $fields = [];
-
-            foreach ($entry['fields'] as $fieldKey => $field) {
-                foreach ($this->namedField($fieldKey, $field) as $name => $override) {
-                    $fields[$name] = $override;
-                }
-            }
-
+        // With no plugin the screen keeps exactly the list it built, including
+        // a layout entry that no field in the definition backs.
+        if ($plugins->isEmpty()) {
             return $fields;
         }
 
-        return $this->namedField($key, $entry);
+        $original = [];
+        $nameless = [];
+
+        foreach ($fields as $field) {
+            $name = $field['name'] ?? null;
+
+            if (is_string($name) && $name !== '') {
+                $original[$name] = $field;
+            } else {
+                $key = $this->identity($field);
+                $nameless[$key] = ($nameless[$key] ?? 0) + 1;
+            }
+        }
+
+        $filtered = $fields;
+
+        foreach ($plugins as $plugin) {
+            $result = $plugin->filterLayout($filtered, $slug, $screen);
+
+            // A class compiled against an older contract may return something
+            // else; keep the previous list instead of breaking the page.
+            if (is_array($result)) {
+                $filtered = $result;
+            }
+        }
+
+        $resolved = [];
+        $seen = [];
+
+        foreach ($filtered as $entry) {
+            $name = null;
+            $override = null;
+
+            if (is_string($entry) && $entry !== '') {
+                $name = $entry;
+            } elseif (is_array($entry)) {
+                $candidate = $entry['name'] ?? null;
+
+                if (! is_string($candidate) || $candidate === '') {
+                    // An entry with no name can only survive unchanged from the
+                    // screen's own list; a plugin cannot invent one.
+                    if ($this->takeNameless($entry, $nameless)) {
+                        $resolved[] = $entry;
+                    }
+
+                    continue;
+                }
+
+                $name = $candidate;
+                $override = $entry;
+            } else {
+                continue;
+            }
+
+            if (! isset($original[$name]) || isset($seen[$name])) {
+                continue;
+            }
+
+            $seen[$name] = true;
+            $resolved[] = $this->merge($original[$name], $override);
+        }
+
+        return $resolved;
     }
 
     /**
-     * Name => override for one field entry. A layout may list bare names, name
-     * a field with an array (`name => overrides`), or carry a `name` key; all
-     * three reach the same field, and an empty override array means "defaults".
+     * Merge a plugin's entry over the screen's original one, but keep the
+     * original name and type so a field cannot be replaced with another column
+     * or rendered by a type the definition does not declare.
      *
-     * @return array<string, array<string, mixed>|null>
+     * @param  array<string, mixed>  $original
+     * @param  array<string, mixed>|null  $override
+     * @return array<string, mixed>
      */
-    protected function namedField(int|string $key, mixed $entry): array
+    protected function merge(array $original, ?array $override): array
     {
-        if (is_string($key) && $key !== '') {
-            return [$key => is_array($entry) && $entry !== [] ? $entry : null];
+        if ($override === null) {
+            return $original;
         }
 
-        if (is_string($entry) && $entry !== '') {
-            return [$entry => null];
+        $field = array_merge($original, $override);
+        $field['name'] = $original['name'];
+
+        if (array_key_exists('type', $original)) {
+            $field['type'] = $original['type'];
+        } else {
+            unset($field['type']);
         }
 
-        if (is_array($entry) && isset($entry['name']) && is_string($entry['name']) && $entry['name'] !== '') {
-            return [$entry['name'] => $entry];
-        }
-
-        return [];
+        return $field;
     }
 
     /**
-     * Whether the definition lets this screen show the field at all.
+     * Consume one of the screen's own nameless entries. A plugin may move it,
+     * but it cannot invent one or change its shape.
      *
-     * @param  array<string, mixed>  $field
+     * @param  array<string, mixed>  $entry
+     * @param  array<string, int>  $nameless
      */
-    protected function visibleOn(array $field, string $screen): bool
+    protected function takeNameless(array $entry, array &$nameless): bool
     {
-        $flag = match ($screen) {
-            'read' => 'read',
-            'edit' => 'edit',
-            'add' => 'add',
-            default => 'browse',
-        };
+        $key = $this->identity($entry);
 
-        return (bool) ($field[$flag] ?? true);
+        if (($nameless[$key] ?? 0) < 1) {
+            return false;
+        }
+
+        $nameless[$key]--;
+
+        return true;
     }
 
-    /**
-     * With no usable layout entries, a screen falls back to every field it may
-     * show, exactly as BREAD pages have always done.
-     *
-     * @param  array<string, mixed>  $bread
-     * @return array<int, array<string, mixed>>
-     */
-    protected function fallbackFields(array $bread, string $screen): array
+    /** A stable key for an entry that has no name to match on. */
+    protected function identity(array $entry): string
     {
-        return array_values(array_filter(
-            (array) ($bread['fields'] ?? []),
-            fn ($field) => is_array($field) && $this->visibleOn($field, $screen),
-        ));
+        return hash('xxh128', serialize($entry));
     }
 }

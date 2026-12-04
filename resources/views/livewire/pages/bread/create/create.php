@@ -246,13 +246,7 @@ new #[Title('tardis::shell.titles.create')] #[Layout('tardis::layouts.admin')] c
     #[Computed]
     public function formfields(): array
     {
-        return app(FormfieldManager::class)->fields($this->layoutFields);
-    }
-
-    #[Computed]
-    public function layoutFields(): array
-    {
-        return app(BreadLayoutResolver::class)->fields($this->bread, 'add');
+        return app(FormfieldManager::class)->fields($this->fields);
     }
 
     #[Computed]
@@ -262,7 +256,9 @@ new #[Title('tardis::shell.titles.create')] #[Layout('tardis::layouts.admin')] c
             return [];
         }
 
-        return array_values(array_filter($this->bread['fields'] ?? [], fn (array $field) => (bool) ($field['add'] ?? true)));
+        $fields = array_values(array_filter($this->bread['fields'] ?? [], fn (array $field) => (bool) ($field['add'] ?? true)));
+
+        return app(BreadLayoutResolver::class)->filter($fields, $this->slug, 'add');
     }
 
     protected function validationRules(): array

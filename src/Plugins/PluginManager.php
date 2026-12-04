@@ -278,7 +278,12 @@ class PluginManager
      * always receive a clean list. A missing method means "no dependencies",
      * which keeps the optional contract optional.
      *
-     * @return list<string>
+     * Each entry carries its status, computed here so the Plugins screen does
+     * not have to know how registration and the on/off switches work:
+     * "missing" when nothing is registered under the name, "enabled" when the
+     * registered plugin is on, "disabled" when it is registered but off.
+     *
+     * @return list<array{name: string, status: 'enabled'|'disabled'|'missing'}>
      */
     protected function pluginDependencies(object $instance): array
     {
@@ -292,19 +297,35 @@ class PluginManager
             return [];
         }
 
-        $names = [];
+        $dependencies = [];
+        $seen = [];
 
         foreach ($raw as $key => $value) {
-            $name = is_string($key) && trim($key) !== ''
-                ? $key
-                : (is_string($value) ? $value : null);
-
-            if ($name !== null && trim($name) !== '') {
-                $names[trim($name)] = true;
+            // A name => constraint map names the dependency in the key; a
+            // plain list names it in the value. Anything else is dropped.
+            if (is_string($key)) {
+                $name = trim($key);
+            } elseif (is_string($value)) {
+                $name = trim($value);
+            } else {
+                continue;
             }
+
+            if ($name === '' || isset($seen[$name])) {
+                continue;
+            }
+
+            $seen[$name] = true;
+
+            $dependencies[] = [
+                'name' => $name,
+                'status' => ! $this->plugins->has($name)
+                    ? 'missing'
+                    : ($this->isEnabled($name) ? 'enabled' : 'disabled'),
+            ];
         }
 
-        return array_keys($names);
+        return $dependencies;
     }
 
     public function allWithInfo(): Collection
