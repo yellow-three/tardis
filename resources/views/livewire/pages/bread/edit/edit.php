@@ -298,7 +298,8 @@ new #[Title('tardis::shell.titles.edit')] #[Layout('tardis::layouts.admin')] cla
 
     protected function validationMessages(): array
     {
-        return FieldValidationRules::messages($this->fieldsToValidate(), $this->activeLocale !== '' ? $this->activeLocale : null, 'edit');
+        // Interface messages follow the panel locale, not the content tab.
+        return FieldValidationRules::messages($this->fieldsToValidate(), null, 'edit');
     }
 
     /**

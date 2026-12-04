@@ -23,6 +23,19 @@ class ValidationMessagePost extends Model
     public $timestamps = false;
 }
 
+class ValidationMessageTranslatablePost extends Model
+{
+    protected $table = 'validation_message_translatable_posts';
+
+    protected $guarded = [];
+
+    public $timestamps = false;
+
+    protected $casts = [
+        'title' => 'array',
+    ];
+}
+
 class ValidationMessageUser extends Authenticatable
 {
     protected $table = 'users';
@@ -210,4 +223,82 @@ test('a definition without validation_messages still shows Laravel’s default m
     expect($errors)->not->toBeEmpty()
         ->and($errors[0])->not->toBe('Keep the title under 5 characters.')
         ->and($errors[0])->toContain('5');
+});
+
+test('the create form shows the panel-locale message when the content locale differs', function () {
+    Schema::create('validation_message_translatable_posts', function (Blueprint $table) {
+        $table->id();
+        $table->json('title')->nullable();
+    });
+
+    $this->source->save([
+        'slug' => 'translatable-posts',
+        'model' => ValidationMessageTranslatablePost::class,
+        'name' => 'Translatable Post',
+        'name_plural' => 'Translatable Posts',
+        'fields' => [
+            [
+                'name' => 'title',
+                'type' => 'text',
+                'label' => 'Title',
+                'translatable' => true,
+                'locales' => ['en', 'tr'],
+                'validation' => ['required'],
+                'validation_messages' => [
+                    'required' => ['en' => 'Every post needs a title.', 'tr' => 'Her yazının bir başlığı olmalı.'],
+                ],
+            ],
+        ],
+    ]);
+
+    app()->setLocale('tr');
+
+    Livewire::actingAs($this->user)
+        ->test('tardis::pages.bread.create', ['slug' => 'translatable-posts'])
+        ->call('setActiveLocale', 'en')
+        ->assertSet('activeLocale', 'en')
+        ->set('form.title.en', '')
+        ->set('form.title.tr', 'Tamam')
+        ->call('save')
+        ->assertHasErrors(['form.title.en' => 'Her yazının bir başlığı olmalı.']);
+});
+
+test('the edit form shows the panel-locale message when the content locale differs', function () {
+    Schema::create('validation_message_translatable_posts', function (Blueprint $table) {
+        $table->id();
+        $table->json('title')->nullable();
+    });
+
+    $this->source->save([
+        'slug' => 'translatable-posts',
+        'model' => ValidationMessageTranslatablePost::class,
+        'name' => 'Translatable Post',
+        'name_plural' => 'Translatable Posts',
+        'fields' => [
+            [
+                'name' => 'title',
+                'type' => 'text',
+                'label' => 'Title',
+                'translatable' => true,
+                'locales' => ['en', 'tr'],
+                'validation' => ['required'],
+                'validation_messages' => [
+                    'required' => ['en' => 'Every post needs a title.', 'tr' => 'Her yazının bir başlığı olmalı.'],
+                ],
+            ],
+        ],
+    ]);
+
+    $post = ValidationMessageTranslatablePost::create(['title' => ['en' => 'Hi', 'tr' => 'Selam']]);
+
+    app()->setLocale('tr');
+
+    Livewire::actingAs($this->user)
+        ->test('tardis::pages.bread.edit', ['slug' => 'translatable-posts', 'id' => $post->id])
+        ->call('setActiveLocale', 'en')
+        ->assertSet('activeLocale', 'en')
+        ->set('form.title.en', '')
+        ->set('form.title.tr', 'Tamam')
+        ->call('save')
+        ->assertHasErrors(['form.title.en' => 'Her yazının bir başlığı olmalı.']);
 });
