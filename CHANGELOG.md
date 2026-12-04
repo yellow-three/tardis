@@ -10,6 +10,7 @@ All notable changes to this package. The format follows [Keep a Changelog](https
 - The Plugins screen shows each plugin's declared dependencies with a visible enabled, disabled or missing status, and `PluginManager::getPluginInfo()` returns them as `['name' => …, 'status' => …]` so code does not have to work it out (R59).
 - Rules for the rows of `repeater` and `has_many` fields: each entry in `fields` takes its own `validation`, `validation_add` or `validation_edit`. The panel form and the JSON API apply them, and the form shows the row number next to the error. Rules already written there were ignored until now (R70).
 - The menu builder re-orders sidebar items by dragging them by a handle, and places an item under another one by dropping it there, one level deep. A parent list and the arrow buttons do the same without dragging. The choice is stored as `parent` in `storage/tardis/menus.json` (R58).
+- The role permission editor lists dashboard widgets under each permission (including widgets hidden by the layout), shows widgets tied to unknown permissions, and notes widgets visible to every role (R61).
 
 ### Fixed
 - A sidebar item with children of its own still links to its own page: it is listed again as the first entry of its group. Before, the group heading had no link, so the page could only be reached by its address.
