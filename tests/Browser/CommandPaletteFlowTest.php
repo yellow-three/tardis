@@ -43,7 +43,7 @@ test('the command palette opens, filters pages, navigates, and closes on Escape'
         ->assertPathIs('/admin/dashboard');
 
     $page->navigate('/admin/dashboard')
-        ->keys('body', 'Control+k')
+        ->keys('body:not([data-none])', 'Control+k')
         ->assertVisible('[data-tardis-command-palette] input[role="combobox"]')
         ->type('[data-tardis-command-palette] input[role="combobox"]', 'Categ')
         ->assertSee('Categories')
@@ -51,7 +51,7 @@ test('the command palette opens, filters pages, navigates, and closes on Escape'
         ->assertPathIs('/admin/categories');
 
     $page->navigate('/admin/dashboard')
-        ->keys('body', 'Control+k')
+        ->keys('body:not([data-none])', 'Control+k')
         ->assertVisible('[data-tardis-command-palette] input[role="combobox"]')
         ->keys('[data-tardis-command-palette] input[role="combobox"]', 'Escape')
         ->assertScript("function() {

@@ -57,17 +57,18 @@ test('a category name can be edited inline and stays saved after reload', functi
         ->press(__('tardis::auth.log_in'))
         ->assertPathIs('/admin/dashboard');
 
+    $cell = '[data-inline-field="name"][data-inline-id="'.$news->id.'"] [data-inline-display]';
+
     $page->navigate('/admin/categories')
-        ->assertSee('News')
+        ->assertSeeIn($cell, 'News')
         ->click('[data-inline-id="'.$news->id.'"] [data-inline-display]')
         ->clear('[data-inline-id="'.$news->id.'"] [data-inline-input]')
         ->type('[data-inline-id="'.$news->id.'"] [data-inline-input]', 'Breaking News')
         ->keys('[data-inline-id="'.$news->id.'"] [data-inline-input]', 'Enter')
-        ->assertSee('Breaking News');
+        ->assertSeeIn($cell, 'Breaking News');
 
     $page->navigate('/admin/categories')
-        ->assertSee('Breaking News')
-        ->assertDontSee('News')
+        ->assertSeeIn($cell, 'Breaking News')
         ->assertNoJavaScriptErrors();
 
     expect($news->fresh()->name)->toBe('Breaking News');

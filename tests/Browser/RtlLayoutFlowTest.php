@@ -35,8 +35,8 @@ test('a signed-in user can switch the dashboard to Arabic RTL with the sidebar o
 
     $page->select('#tardis-locale', 'ar')
         ->wait(1)
-        ->assertAttribute('html', 'dir', 'rtl')
-        ->assertAttribute('html', 'lang', 'ar');
+        ->assertAttribute('html[lang]', 'dir', 'rtl')
+        ->assertAttribute('html[lang]', 'lang', 'ar');
 
     $page->assertScript("function() {
         const aside = document.querySelector('.drawer-side aside');
