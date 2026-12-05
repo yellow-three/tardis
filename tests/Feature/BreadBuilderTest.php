@@ -719,3 +719,49 @@ test('retyping a locale mapped label replaces the map with that one string', fun
         ->and($bread->namePlural)->toBe(['en' => 'Posts', 'tr' => 'Yazilar'])
         ->and($bread->resolvedName())->toBe('Article');
 });
+
+test('builder keeps validation_messages on a field through save', function () {
+    $source = new JsonBreadSource($this->breadPath);
+    app()->instance(JsonBreadSource::class, $source);
+
+    $source->save([
+        'slug' => 'bread-builder-test',
+        'model' => BreadBuilderTestModel::class,
+        'name' => 'Bread Builder Test',
+        'name_plural' => 'Bread Builder Test Models',
+        'fields' => [
+            'name' => [
+                'name' => 'name',
+                'type' => 'text',
+                'label' => 'Name',
+                'required' => false,
+                'browse' => true,
+                'read' => true,
+                'edit' => true,
+                'add' => true,
+                'validation' => ['required', 'max:10'],
+                'validation_messages' => [
+                    'required' => 'Name is required.',
+                    'max' => ['en' => 'Too long.', 'tr' => 'Çok uzun.'],
+                ],
+            ],
+        ],
+        'relationships' => [],
+        'layout' => [
+            'browse' => ['name' => ['visible' => true, 'sortable' => false, 'searchable' => false]],
+            'edit' => [],
+            'read' => ['name'],
+        ],
+    ]);
+
+    Livewire::test('tardis::pages.bread-builder', ['slug' => 'bread-builder-test'])
+        ->call('save')
+        ->assertHasNoErrors();
+
+    $saved = $source->find('bread-builder-test');
+
+    expect($saved->fields['name']['validation_messages'])->toBe([
+        'required' => 'Name is required.',
+        'max' => ['en' => 'Too long.', 'tr' => 'Çok uzun.'],
+    ]);
+});
