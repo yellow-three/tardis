@@ -164,4 +164,8 @@ return [
     'field_placeholder' => 'Yer tutucu',
     'field_default' => 'Varsayılan değer',
     'field_default_hint' => 'Oluşturma formunda önceden doldurulur.',
+    'field_strip_tags' => 'Listede HTML etiketlerini kaldır',
+    'field_strip_tags_hint' => 'Liste hücresi metni etiketsiz gösterir; &amp; gibi varlıklar karaktere dönüşür. Okuma sayfası ve dışa aktarmalar tam değeri korur.',
+    'field_display_length' => 'Liste görüntüleme uzunluğu',
+    'field_display_length_hint' => 'Liste hücresini en fazla bu kadar karaktere kırpar; tam metin üzerinde gelince ve dışa aktarmalarda kalır. Sınır olmaması için boş bırakın.',
 ];

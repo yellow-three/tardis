@@ -128,6 +128,38 @@ test('builder edit mode hydrates the full definition', function () {
         ->assertSet('editTabs.0.name', 'Main');
 });
 
+test('saving an edited BREAD keeps the list display keys', function () {
+    $source = new JsonBreadSource($this->breadPath);
+    app()->instance(JsonBreadSource::class, $source);
+
+    $source->save([
+        'slug' => 'bread-builder-test',
+        'model' => BreadBuilderTestModel::class,
+        'name' => 'Bread Builder Test',
+        'name_plural' => 'Bread Builder Test Models',
+        'fields' => [
+            'body' => ['name' => 'body', 'type' => 'rich_text', 'browse' => true, 'strip_tags' => true, 'display_length' => 80],
+        ],
+        'soft_delete' => false,
+    ]);
+
+    // The field options drawer edits the two keys like any other setting,
+    // and a load/save round trip must not drop them from the definition.
+    Livewire::test('tardis::pages.bread-builder', ['slug' => 'bread-builder-test'])
+        ->assertSet('fieldConfig.body.strip_tags', true)
+        ->assertSet('fieldConfig.body.display_length', 80)
+        ->call('openFieldOptions', 'body')
+        ->assertSee(__('tardis::builder.field_strip_tags'))
+        ->assertSee(__('tardis::builder.field_display_length'))
+        ->call('save')
+        ->assertHasNoErrors();
+
+    $bread = app(BreadManager::class)->find('bread-builder-test');
+
+    expect($bread->fields['body']['strip_tags'])->toBeTrue()
+        ->and($bread->fields['body']['display_length'])->toBe(80);
+});
+
 test('goToStep resets the active tab when entering the configure step', function () {
     Livewire::test('tardis::pages.bread-builder')
         ->call('goToStep', 3)

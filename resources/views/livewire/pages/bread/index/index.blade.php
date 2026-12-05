@@ -244,9 +244,19 @@
                                                     </form>
                                                 </div>
                                             @elseif (! empty($field['translatable']))
-                                                {{ \Tardis\Support\Translation::value($value, $field['locales'] ?? null) }}
+                                                @php($listCell = \Tardis\Bread\ListCell::make(\Tardis\Support\Translation::value($value, $field['locales'] ?? null), $field))
+                                                @if ($listCell->title !== null)
+                                                    <span title="{{ $listCell->title }}">{{ $listCell->text }}</span>
+                                                @else
+                                                    {{ $listCell->text }}
+                                                @endif
                                             @elseif ($browseField = ($this->formfields[$fieldName] ?? null))
-                                                {{ \Tardis\Formfields\Formfield::text($browseField->browse($value)) ?? '-' }}
+                                                @php($listCell = \Tardis\Bread\ListCell::make(\Tardis\Formfields\Formfield::text($browseField->browse($value)), $field))
+                                                @if ($listCell->title !== null)
+                                                    <span title="{{ $listCell->title }}">{{ $listCell->text ?? '-' }}</span>
+                                                @else
+                                                    {{ $listCell->text ?? '-' }}
+                                                @endif
                                             @else
                                                 {{ \Tardis\Formfields\Formfield::text($value) ?? '-' }}
                                             @endif

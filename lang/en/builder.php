@@ -164,4 +164,8 @@ return [
     'field_placeholder' => 'Placeholder',
     'field_default' => 'Default value',
     'field_default_hint' => 'Filled in on the create form.',
+    'field_strip_tags' => 'Strip HTML tags in the list',
+    'field_strip_tags_hint' => 'The list cell shows the text without tags; entities like &amp; become their characters. The read page and exports keep the full value.',
+    'field_display_length' => 'List display length',
+    'field_display_length_hint' => 'Clips the list cell to at most this many characters; the full text stays on hover and in exports. Leave empty for no limit.',
 ];

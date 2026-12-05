@@ -6,6 +6,7 @@ All notable changes to this package. The format follows [Keep a Changelog](https
 
 ### Added
 - A BREAD field (and a repeater/has_many sub-field) can declare per-rule `validation_messages` (plain string, locale map or translation key) so validation errors show a custom text instead of Laravel's default (R60).
+- Two optional field keys clip a long BREAD list cell per field: `strip_tags` (bool) shows the value without HTML tags, entities decoded and whitespace collapsed, and `display_length` (positive int) clips it to that many characters with an ellipsis, the full text staying in the cell's hover `title`. Only the list reads them; the read page, the CSV/XLSX export and the API keep the full value, and the builder's field options drawer edits both (R71).
 - The media library passes its listing through enabled `FilterMedia` plugins, so the browser and every media picker can hide, reorder or reshape the files they show (R59).
 - BREAD list, read, edit and add screens pass their fields through the new `FilterLayouts` contract (`filterLayout(array $fields, string $slug, string $screen)`); a plugin can reorder entries or remove them, but it cannot add a field or change a field's name or type (R59).
 - The Plugins screen shows each plugin's declared dependencies with a visible enabled, disabled or missing status, and `PluginManager::getPluginInfo()` returns them as `['name' => …, 'status' => …]` so code does not have to work it out (R59).
