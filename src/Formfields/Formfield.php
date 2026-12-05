@@ -123,6 +123,20 @@ abstract class Formfield
         return $this;
     }
 
+    /**
+     * Whether this type can hold a locale-keyed value at all. Types whose
+     * value is not per-locale text (a number, a date, a boolean, a colour,
+     * an upload path, a relation key, a row list) override this to false: a
+     * definition marking them translatable has the key ignored
+     * (BreadDefinition::toDisplayArray() drops it) and reported by
+     * tardis:doctor. Static so the answer is readable without an instance;
+     * a type a host registers inherits the default: translatable.
+     */
+    public static function supportsTranslation(): bool
+    {
+        return true;
+    }
+
     public function locales(array $locales): self
     {
         $this->locales = array_values(array_filter(array_unique(array_map('strval', $locales))));

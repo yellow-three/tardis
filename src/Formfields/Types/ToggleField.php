@@ -13,6 +13,11 @@ class ToggleField extends Formfield
         return (bool) $value;
     }
 
+    public static function supportsTranslation(): bool
+    {
+        return false;
+    }
+
     public function type(): string
     {
         return 'toggle';

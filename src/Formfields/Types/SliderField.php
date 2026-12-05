@@ -37,6 +37,11 @@ class SliderField extends Formfield
         return $this;
     }
 
+    public static function supportsTranslation(): bool
+    {
+        return false;
+    }
+
     public function type(): string
     {
         return 'slider';

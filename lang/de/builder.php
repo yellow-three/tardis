@@ -155,6 +155,7 @@ return [
         'search_key_not_searchable' => 'Der Suchschlüssel „:key“ ist im Browse-Layout nicht als durchsuchbar markiert.',
         'tab_without_fields' => 'Dem Edit-Tab „:tab“ sind keine Felder zugewiesen.',
         'soft_delete_disabled' => 'Das Modell verwendet SoftDeletes, aber Soft Delete ist für dieses BREAD deaktiviert.',
+        'unsupported_translatable' => 'Diese Felder sind als übersetzbar markiert, aber ihr Typ kann keine Werte je Sprache halten: :fields. Der Schlüssel wird ignoriert und das Feld verhält sich wie ein normales; entfernen Sie ihn aus der Definition.',
     ],
     'model_not_eloquent' => 'Diese Klasse ist kein Eloquent-Modell.',
     'model_not_found' => 'Modellklasse nicht gefunden.',

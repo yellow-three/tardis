@@ -12,6 +12,11 @@ use Tardis\Formfields\Formfield;
  */
 class CoordinatesField extends Formfield
 {
+    public static function supportsTranslation(): bool
+    {
+        return false;
+    }
+
     public function type(): string
     {
         return 'coordinates';

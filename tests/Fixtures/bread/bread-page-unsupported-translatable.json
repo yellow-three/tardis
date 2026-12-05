@@ -1,0 +1,55 @@
+{
+    "slug": "bread-page-unsupported-translatable",
+    "model": "BreadPageUnsupportedTranslatableModel",
+    "name": "Unsupported Translatable Post",
+    "name_plural": "Unsupported Translatable Posts",
+    "fields": [
+        {
+            "name": "title",
+            "type": "text",
+            "label": "Title",
+            "browse": true,
+            "read": true,
+            "edit": true,
+            "add": true,
+            "validation": [
+                "required"
+            ]
+        },
+        {
+            "name": "votes",
+            "type": "number",
+            "label": "Votes",
+            "browse": true,
+            "read": true,
+            "edit": true,
+            "add": true,
+            "translatable": true,
+            "locales": [
+                "en",
+                "tr"
+            ],
+            "validation": [
+                "required",
+                "integer"
+            ]
+        },
+        {
+            "name": "body",
+            "type": "text",
+            "label": "Body",
+            "browse": true,
+            "read": true,
+            "edit": true,
+            "add": true,
+            "translatable": true,
+            "locales": [
+                "en",
+                "tr"
+            ],
+            "validation": [
+                "nullable"
+            ]
+        }
+    ]
+}

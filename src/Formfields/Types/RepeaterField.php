@@ -21,6 +21,11 @@ class RepeaterField extends Formfield
     /** @var array<int, mixed> */
     public array $fields = [];
 
+    public static function supportsTranslation(): bool
+    {
+        return false;
+    }
+
     public function type(): string
     {
         return 'repeater';

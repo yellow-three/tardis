@@ -17,6 +17,11 @@ class NumberField extends Formfield
         return (float) $value;
     }
 
+    public static function supportsTranslation(): bool
+    {
+        return false;
+    }
+
     public function type(): string
     {
         return 'number';

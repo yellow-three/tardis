@@ -23,6 +23,11 @@ class PasswordField extends Formfield
         return true;
     }
 
+    public static function supportsTranslation(): bool
+    {
+        return false;
+    }
+
     public function type(): string
     {
         return 'password';
