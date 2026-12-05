@@ -20,4 +20,7 @@ return [
     'toggle_all' => 'Tümünü seç / kaldır',
     'cannot_grant_beyond_own' => 'Kendinizde olmayan izinleri ekleyemezsiniz.',
     'cannot_delete_super_admin' => 'Süper yönetici rolü silinemez.',
+    'dashboard_widgets_prefix' => 'Pano',
+    'widgets_with_unknown_permission' => 'Bilinmeyen izne sahip widget\'lar',
+    'widgets_visible_to_every_role' => 'Her role gösterilir',
 ];

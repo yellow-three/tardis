@@ -20,4 +20,7 @@ return [
     'toggle_all' => 'Tout basculer',
     'cannot_grant_beyond_own' => 'Vous ne pouvez pas ajouter des permissions que vous ne détenez pas vous-même.',
     'cannot_delete_super_admin' => 'Le rôle de super administrateur ne peut pas être supprimé.',
+    'dashboard_widgets_prefix' => 'Tableau de bord',
+    'widgets_with_unknown_permission' => 'Widgets avec une autorisation inconnue',
+    'widgets_visible_to_every_role' => 'Affiché pour chaque rôle',
 ];

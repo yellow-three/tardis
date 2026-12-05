@@ -1,11 +1,14 @@
 <?php
 
+use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 use Tardis\Auth\Abilities;
 use Tardis\Auth\BreadAuthorization;
 use Tardis\Auth\PrivilegeGuard;
+use Tardis\Dashboard\WidgetManager;
+use Tardis\Plugins\PluginManager;
 use Tardis\Support\ModelResolver;
 
 new #[Title('tardis::roles.roles')] #[Layout('tardis::layouts.admin')] class extends Component
@@ -114,6 +117,45 @@ new #[Title('tardis::roles.roles')] #[Layout('tardis::layouts.admin')] class ext
         }
 
         return $tree;
+    }
+
+    /**
+     * Dashboard widgets grouped for the permission editor: once per render.
+     *
+     * @return array{byPermission: array<string, list<string>>, unknown: list<array{title: string, slug: string}>, everyone: list<string>}
+     */
+    #[Computed]
+    protected function widgetPermissions(): array
+    {
+        $manager = new WidgetManager;
+        $manager->collectFromPlugins(app(PluginManager::class));
+
+        $knownSlugs = collect($this->allPermissions)->pluck('slug')->all();
+        $byPermission = [];
+        $unknown = [];
+        $everyone = [];
+
+        foreach ($manager->allRegistered(true) as $widget) {
+            $permission = $widget->permission;
+
+            if ($permission === null) {
+                $everyone[] = $widget->title;
+
+                continue;
+            }
+
+            if ($permission === '') {
+                continue;
+            }
+
+            $byPermission[$permission][] = $widget->title;
+
+            if (! in_array($permission, $knownSlugs, true)) {
+                $unknown[] = ['title' => $widget->title, 'slug' => $permission];
+            }
+        }
+
+        return ['byPermission' => $byPermission, 'unknown' => $unknown, 'everyone' => $everyone];
     }
 
     /** Tick every permission of a group (or a resource within it), or clear them when all are ticked. */
@@ -259,6 +301,10 @@ new #[Title('tardis::roles.roles')] #[Layout('tardis::layouts.admin')] class ext
             <div class="modal-box w-full max-w-lg">
                 <h3 class="font-bold text-lg">{{ __('tardis::roles.edit_role_permissions') }}</h3>
                 <div class="py-4 max-h-96 overflow-y-auto space-y-4">
+                    @php
+                        $widgetPermissions = $this->widgetPermissions;
+                        $widgetsByPerm = $widgetPermissions['byPermission'];
+                    @endphp
                     @foreach ($this->permissionTree() as $group => $resources)
                         <section wire:key="perm-group-{{ $group }}">
                             <div class="mb-1 flex items-center justify-between">
@@ -278,12 +324,37 @@ new #[Title('tardis::roles.roles')] #[Layout('tardis::layouts.admin')] class ext
                                         <div>
                                             <span class="font-medium">{{ $perm['name'] }}</span>
                                             <span class="text-xs text-base-content/50 ms-2">{{ $perm['slug'] }}</span>
+                                            @php
+                                                $widgetTitles = $widgetsByPerm[$perm['slug']] ?? [];
+                                            @endphp
+                                            @if (count($widgetTitles) > 0)
+                                                <div class="text-xs text-base-content/50 mt-0.5" data-permission-widgets="{{ $perm['slug'] }}">
+                                                    {{ __('tardis::roles.dashboard_widgets_prefix') }}: {{ implode(', ', $widgetTitles) }}
+                                                </div>
+                                            @endif
                                         </div>
                                     </label>
                                 @endforeach
                             @endforeach
                         </section>
                     @endforeach
+                    @php
+                        $unknownWidgets = $widgetPermissions['unknown'];
+                        $everyoneWidgets = $widgetPermissions['everyone'];
+                    @endphp
+                    @if (count($unknownWidgets) > 0)
+                        <div class="mt-4 pt-4 border-t border-base-300" data-unknown-widget-permissions>
+                            <h4 class="text-sm font-semibold text-warning">{{ __('tardis::roles.widgets_with_unknown_permission') }}</h4>
+                            <ul class="mt-2 text-xs text-base-content/70 list-disc ps-5">
+                                @foreach ($unknownWidgets as $uw)
+                                    <li>{{ $uw['title'] }} ({{ $uw['slug'] }})</li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    @endif
+                    @if (count($everyoneWidgets) > 0)
+                        <p class="mt-3 text-xs text-base-content/50" data-everyone-widgets>{{ __('tardis::roles.widgets_visible_to_every_role') }}: {{ implode(', ', $everyoneWidgets) }}</p>
+                    @endif
                 </div>
                 @if ($error)
                     <div class="alert alert-error mt-2" role="alert"><span>{{ $error }}</span></div>

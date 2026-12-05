@@ -20,4 +20,7 @@ return [
     'toggle_all' => 'Alle umschalten',
     'cannot_grant_beyond_own' => 'Sie können keine Berechtigungen hinzufügen, die Sie selbst nicht besitzen.',
     'cannot_delete_super_admin' => 'Die Rolle des Super-Administrators kann nicht gelöscht werden.',
+    'dashboard_widgets_prefix' => 'Dashboard',
+    'widgets_with_unknown_permission' => 'Widgets mit unbekannter Berechtigung',
+    'widgets_visible_to_every_role' => 'Für jede Rolle sichtbar',
 ];

@@ -20,4 +20,7 @@ return [
     'toggle_all' => 'Alternar todo',
     'cannot_grant_beyond_own' => 'No puedes añadir permisos que tú mismo no tienes.',
     'cannot_delete_super_admin' => 'El rol de superadministrador no se puede eliminar.',
+    'dashboard_widgets_prefix' => 'Panel',
+    'widgets_with_unknown_permission' => 'Widgets con permiso desconocido',
+    'widgets_visible_to_every_role' => 'Visible para todos los roles',
 ];
