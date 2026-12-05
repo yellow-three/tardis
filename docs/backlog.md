@@ -321,7 +321,7 @@ Ayrıntı ve kanıtlar: `docs/plans/2026-12-01-voyager-parity-audit.md`.
 |---|---|---|---|---|
 | R69 | P1 | **Voyager içe aktarıcısında eksik tipler:** `multiple_checkbox` → `select_multiple`, `multiple_images` → çoklu `media_picker`; ayarlarda `rich_text_box` ve `markdown_editor` | ✅ Bitti (#91, 1.0.1) | S |
 | R70 | P1 | **Satır doğrulama** (`repeater`, `has_many` alt alanları) | ✅ Bitti (#93). Düzeltme (2026-12-03): düz listeler için `element_validation` zaten vardı; eksik olan yalnızca satırların alt alanlarıydı | M |
-| R71 | P2 | **Listede alan başına kırpma** (`strip_tags` + `display_length`) | ✅ Bitti: liste hücresi `ListCell` ile etiketleri kaldırıp `display_length` kadar kırpar, tam metin `title`'da kalır; okuma sayfası, dışa aktarma ve API tam değeri korur, builder'ın alan ayar çekmecesinde iki girdi | S |
+| R71 | P2 | **Listede alan başına kırpma** (`strip_tags` + `display_length`) | ✅ Bitti (#99): liste hücresi `ListCell` ile etiketleri kaldırıp `display_length` kadar kırpar, tam metin `title`'da kalır; okuma sayfası, dışa aktarma ve API tam değeri korur, builder'ın alan ayar çekmecesinde iki girdi | S |
 | R72 | P2 | **Alan bayrakları** `notTranslatable` / `notAsSetting` | Yok | S |
 | R73 | P2 | **`select` seçeneklerini model metodundan alma** (V1 `{alan}List()`) | Yalnızca sabit `options` | S |
 | R74 | P2 | **Ön yüz resim yardımcısı** `image()` / `thumbnail()` | Yalnızca `setting()` ve `menu()` | S |
