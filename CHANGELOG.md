@@ -5,6 +5,7 @@ All notable changes to this package. The format follows [Keep a Changelog](https
 ## [Unreleased]
 
 ### Added
+- A formfield type can declare it cannot be translatable (`Formfield::supportsTranslation()`, static): every built-in type whose value is not text (numbers, dates, booleans, uploads, media, relations, `repeater`, …) refuses, so a definition marking such a field `translatable: true` has the key ignored everywhere (form, saving, validation keys, list, API) and reported by `tardis:doctor` and the BREAD builder's review step; a host-registered type inherits the default (allowed) (R72).
 - A BREAD field (and a repeater/has_many sub-field) can declare per-rule `validation_messages` (plain string, locale map or translation key) so validation errors show a custom text instead of Laravel's default (R60).
 - The media library passes its listing through enabled `FilterMedia` plugins, so the browser and every media picker can hide, reorder or reshape the files they show (R59).
 - BREAD list, read, edit and add screens pass their fields through the new `FilterLayouts` contract (`filterLayout(array $fields, string $slug, string $screen)`); a plugin can reorder entries or remove them, but it cannot add a field or change a field's name or type (R59).
