@@ -164,4 +164,8 @@ return [
     'field_placeholder' => 'Platzhalter',
     'field_default' => 'Standardwert',
     'field_default_hint' => 'Wird im Erstellungsformular vorausgefüllt.',
+    'field_strip_tags' => 'HTML-Tags in der Liste entfernen',
+    'field_strip_tags_hint' => 'Die Listenzelle zeigt den Text ohne Tags; Entitäten wie &amp; werden zu ihren Zeichen. Leseseite und Exporte behalten den vollständigen Wert.',
+    'field_display_length' => 'Anzeigelänge in der Liste',
+    'field_display_length_hint' => 'Kürzt die Listenzelle auf höchstens so viele Zeichen; der vollständige Text bleibt beim Überfahren und im Export. Leer lassen für keine Begrenzung.',
 ];

@@ -275,6 +275,57 @@ test('the browse page shows related labels with a "+n more" overflow and links',
         ->assertSee('admin/comments/'.$alpha->id, false);
 });
 
+test('the list strips and clips a rich text cell with the two keys', function () {
+    $bread = listingBread();
+    $bread['fields'][1] = ['name' => 'body', 'type' => 'rich_text', 'label' => 'Body', 'browse' => true, 'searchable' => true, 'orderable' => false, 'strip_tags' => true, 'display_length' => 12];
+    (new JsonBreadSource($this->path))->save($bread);
+    ListingArticle::find(1)->update(['body' => "<p>Kalamata &amp; olive oil</p>\n<p>pressed gently</p>"]);
+
+    $html = Livewire::test('tardis::pages.bread.index', ['slug' => 'articles'])->html();
+
+    // Tags off, entities decoded, whitespace collapsed, then clipped with an
+    // ellipsis; the hover title carries what the clipping dropped.
+    expect($html)
+        ->toContain('<span title="Kalamata &amp; olive oil pressed gently">Kalamata &amp; o…</span>')
+        ->not->toContain('&lt;p&gt;');
+});
+
+test('a rich text cell without the keys still shows the stored value as before', function () {
+    $bread = listingBread();
+    $bread['fields'][1] = ['name' => 'body', 'type' => 'rich_text', 'label' => 'Body', 'browse' => true, 'searchable' => true, 'orderable' => false];
+    (new JsonBreadSource($this->path))->save($bread);
+    ListingArticle::find(1)->update(['body' => '<p>Kalamata &amp; olive oil</p>']);
+
+    $html = Livewire::test('tardis::pages.bread.index', ['slug' => 'articles'])->html();
+
+    // The whole stored value, markup included, escaped as the list always did.
+    expect($html)
+        ->toContain('&lt;p&gt;Kalamata &amp;amp; olive oil&lt;/p&gt;')
+        ->not->toContain('title="Kalamata');
+});
+
+test('the export keeps the full value of a field the list clips', function () {
+    $bread = listingBread();
+    $bread['fields'][1] = ['name' => 'body', 'type' => 'rich_text', 'label' => 'Body', 'browse' => true, 'searchable' => true, 'orderable' => false, 'strip_tags' => true, 'display_length' => 12];
+    (new JsonBreadSource($this->path))->save($bread);
+    ListingArticle::find(1)->update(['body' => '<p>Kalamata &amp; olive oil</p>']);
+
+    $csv = base64_decode(Livewire::test('tardis::pages.bread.index', ['slug' => 'articles'])->call('export')->effects['download']['content']);
+
+    expect($csv)->toContain('<p>Kalamata &amp; olive oil</p>');
+});
+
+test('a translatable cell is stripped and clipped too', function () {
+    $bread = listingBread();
+    $bread['fields'][1] = ['name' => 'body', 'type' => 'textarea', 'label' => 'Body', 'browse' => true, 'translatable' => true, 'locales' => ['en', 'tr'], 'strip_tags' => true, 'display_length' => 7];
+    (new JsonBreadSource($this->path))->save($bread);
+    ListingArticle::find(1)->update(['body' => json_encode(['en' => '<b>Bright</b> &amp; early', 'tr' => '<b>Parlak</b> ve erken'])]);
+
+    $html = Livewire::test('tardis::pages.bread.index', ['slug' => 'articles'])->html();
+
+    expect($html)->toContain('<span title="Bright &amp; early">Bright…</span>');
+});
+
 test('clearFilters resets every listing refinement', function () {
     (new JsonBreadSource($this->path))->save(listingBread());
 
