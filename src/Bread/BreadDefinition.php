@@ -8,6 +8,8 @@ use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Tardis\Auth\BreadAuthorization;
+use Tardis\Formfields\Formfield;
+use Tardis\Formfields\FormfieldManager;
 use Tardis\Support\PanelUser;
 use Tardis\Support\Translation;
 
@@ -100,6 +102,12 @@ class BreadDefinition
      * receiving plain strings, while `toArray()` stays raw and keeps the
      * locale maps intact for the JSON save round-trip.
      *
+     * It is also the one place a definition field loses a key the runtime
+     * must not act on: a field whose type cannot hold a locale map
+     * (Formfield::supportsTranslation()) drops its "translatable" flag here,
+     * so the form, the validation keys, the saver, the list, the API and the
+     * exports all treat it as a plain field.
+     *
      * @return array<string, mixed>
      */
     public function toDisplayArray(): array
@@ -108,7 +116,37 @@ class BreadDefinition
             'name' => $this->resolvedName(),
             'name_plural' => $this->resolvedNamePlural(),
             'description' => $this->resolvedDescription(),
+            'fields' => $this->displayedFields(),
         ]);
+    }
+
+    /**
+     * The fields as the runtime uses them, keyed as the definition keys them.
+     *
+     * @return array<int|string, mixed>
+     */
+    protected function displayedFields(): array
+    {
+        $manager = app(FormfieldManager::class);
+
+        $fields = [];
+
+        foreach ($this->fields as $key => $field) {
+            if (is_array($field) && ! empty($field['translatable'])) {
+                $class = $manager->resolveType((string) ($field['type'] ?? ''));
+
+                // An unresolvable type is left untouched: loading a definition
+                // rejects unknown types elsewhere, and aliases behave exactly
+                // as before this flag existed.
+                if (is_string($class) && is_a($class, Formfield::class, true) && ! $class::supportsTranslation()) {
+                    unset($field['translatable']);
+                }
+            }
+
+            $fields[$key] = $field;
+        }
+
+        return $fields;
     }
 
     public static function fromArray(array $data): self

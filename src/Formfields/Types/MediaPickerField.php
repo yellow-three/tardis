@@ -94,6 +94,11 @@ class MediaPickerField extends Formfield
         return $value;
     }
 
+    public static function supportsTranslation(): bool
+    {
+        return false;
+    }
+
     public function type(): string
     {
         return 'media_picker';

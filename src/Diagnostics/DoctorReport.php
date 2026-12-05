@@ -361,6 +361,14 @@ final class DoctorReport
         $warnings = [];
 
         foreach ($definitions as $definition) {
+            // Independent of the database, so it is reported even when the
+            // model or table checks below would give up on the definition.
+            if (($ignored = DefinitionHealth::unsupportedTranslatableFields($definition)) !== []) {
+                $warnings[] = "{$definition->slug}: ".__('tardis::builder.warnings.unsupported_translatable', [
+                    'fields' => implode(', ', $ignored),
+                ]);
+            }
+
             if (! class_exists($definition->model)) {
                 $problems[] = "{$definition->slug}: model [{$definition->model}] not found";
 

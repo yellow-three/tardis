@@ -8,6 +8,11 @@ use Tardis\Formfields\Formfield;
 
 class HiddenField extends Formfield
 {
+    public static function supportsTranslation(): bool
+    {
+        return false;
+    }
+
     public function type(): string
     {
         return 'hidden';
