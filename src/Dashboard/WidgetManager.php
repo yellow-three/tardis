@@ -90,4 +90,13 @@ class WidgetManager
             ->sortBy(fn (Widget $widget) => $widget->order)
             ->values();
     }
+
+    /** All registered widgets (permission/layout filters not applied to visibility), ordered. */
+    public function allRegistered(bool $withHidden = true): Collection
+    {
+        return $this->widgets
+            ->filter(fn (Widget $widget) => $withHidden || ! $widget->layoutHidden)
+            ->sortBy(fn (Widget $widget) => $widget->order)
+            ->values();
+    }
 }

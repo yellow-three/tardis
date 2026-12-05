@@ -20,4 +20,7 @@ return [
     'toggle_all' => 'Toggle all',
     'cannot_grant_beyond_own' => 'You cannot add permissions you do not hold yourself.',
     'cannot_delete_super_admin' => 'The super administrator role cannot be deleted.',
+    'dashboard_widgets_prefix' => 'Dashboard',
+    'widgets_with_unknown_permission' => 'Widgets with an unknown permission',
+    'widgets_visible_to_every_role' => 'Shown to every role',
 ];
