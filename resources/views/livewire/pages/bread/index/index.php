@@ -494,7 +494,11 @@ new #[Title('tardis::shell.titles.bread')] #[Layout('tardis::layouts.admin')] cl
         $field = collect($this->bread['fields'] ?? [])->firstWhere('name', $name);
         $form = [$name => is_scalar($value) || $value === null ? $value : null];
 
-        $validator = Validator::make(['form' => $form], FieldValidationRules::for([$field], $form, null, 'edit'));
+        $validator = Validator::make(
+            ['form' => $form],
+            FieldValidationRules::for([$field], $form, null, 'edit'),
+            FieldValidationRules::messages([$field], null, 'edit'),
+        );
 
         if ($validator->fails()) {
             $this->dispatch('tardis-toast', message: $validator->errors()->first(), type: 'error');

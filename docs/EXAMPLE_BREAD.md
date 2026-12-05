@@ -64,6 +64,19 @@ Notes:
 - Optional definition keys: `components` (`{"browse": "acme::pages.post-list"}` replaces a page's Livewire component), `policy` (ability word, default the slug) and `scope` (model scope applied to listings and every record lookup).
 - Slugs reserved for built-in screens (`settings`, `users`, `bread`, `media`, `database`, `plugins`, `login`, …) cannot be used.
 - `validation` is a list of Laravel rules. A field without `required` is treated as nullable, so its other rules only apply when it has a value. Rules containing `|` (for example `regex:/^(a|b)$/`) are safe in the list form.
+- `validation_messages` maps a rule name (`required`, `max`, `unique`, …) to a custom message: a plain string, a locale map, or a translation key. Laravel placeholders like `:max` and `:attribute` still work.
+
+  ```json
+  {
+    "name": "title",
+    "type": "text",
+    "validation": ["required", "max:120"],
+    "validation_messages": {
+      "required": "Every post needs a title.",
+      "max": { "en": "Keep the title under :max characters.", "tr": "Başlık :max karakteri geçmesin." }
+    }
+  }
+  ```
 - `element_validation` is a list of rules for each item of a list value (`simple_array`, `tags`, `select_multiple`): `"element_validation": ["email"]`.
 - `repeater` and `has_many` check each row: give an entry in `fields` its own `validation` (or `validation_add` / `validation_edit`), for example `{"name": "url", "validation": ["required", "url"]}`. A blank `repeater` row is dropped when saving, so `required` only counts in a row where another sub-field is filled; in `has_many` it counts in every row.
 - `image` takes the file field's keys (`disk`, `directory`, `mimes`, `max_size`) plus `resize` (`{"width": 1600, "height": null}`, fitted, never enlarged), `quality` (1–100, default 90) and `thumbnails` (`[{"name": "small", "width": 300, "height": 300, "crop": true}]`, stored next to the image as `photo-small.jpg`). Processing uses PHP's GD extension; without it the original is stored and no thumbnails are made.
