@@ -165,4 +165,8 @@ return [
     'field_placeholder' => 'Texte indicatif',
     'field_default' => 'Valeur par défaut',
     'field_default_hint' => 'Préremplie dans le formulaire de création.',
+    'field_strip_tags' => 'Retirer les balises HTML dans la liste',
+    'field_strip_tags_hint' => 'La cellule de liste affiche le texte sans balises ; les entités comme &amp; deviennent leurs caractères. La page de lecture et les exportations gardent la valeur complète.',
+    'field_display_length' => 'Longueur affichée dans la liste',
+    'field_display_length_hint' => 'Tronque la cellule de liste à ce nombre de caractères au plus ; le texte complet reste au survol et dans les exportations. Laisser vide pour ne pas limiter.',
 ];

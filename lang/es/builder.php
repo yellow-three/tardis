@@ -165,4 +165,8 @@ return [
     'field_placeholder' => 'Marcador de posición',
     'field_default' => 'Valor predeterminado',
     'field_default_hint' => 'Se rellena en el formulario de creación.',
+    'field_strip_tags' => 'Quitar etiquetas HTML en la lista',
+    'field_strip_tags_hint' => 'La celda de la lista muestra el texto sin etiquetas; entidades como &amp; se convierten en sus caracteres. La página de lectura y las exportaciones conservan el valor completo.',
+    'field_display_length' => 'Longitud visible en la lista',
+    'field_display_length_hint' => 'Recorta la celda de la lista a este número de caracteres como máximo; el texto completo queda al pasar el cursor y en las exportaciones. Déjala vacía para no limitar.',
 ];

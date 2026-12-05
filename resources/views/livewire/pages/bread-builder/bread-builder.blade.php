@@ -516,6 +516,16 @@
                                 <input id="drawer-field-default" type="text" class="input input-bordered w-full" wire:model="fieldConfig.{{ $drawerField }}.default" />
                                 <p class="text-xs text-base-content/50 mt-1">{{ __('tardis::builder.field_default_hint') }}</p>
                             </div>
+                            <div>
+                                <label class="label" for="drawer-field-strip-tags">{{ __('tardis::builder.field_strip_tags') }}</label>
+                                <input id="drawer-field-strip-tags" type="checkbox" class="toggle toggle-primary" wire:model="fieldConfig.{{ $drawerField }}.strip_tags" />
+                                <p class="text-xs text-base-content/50 mt-1">{{ __('tardis::builder.field_strip_tags_hint') }}</p>
+                            </div>
+                            <div>
+                                <label class="label" for="drawer-field-display-length">{{ __('tardis::builder.field_display_length') }}</label>
+                                <input id="drawer-field-display-length" type="number" min="1" class="input input-bordered w-full" wire:model.number="fieldConfig.{{ $drawerField }}.display_length" />
+                                <p class="text-xs text-base-content/50 mt-1">{{ __('tardis::builder.field_display_length_hint') }}</p>
+                            </div>
                         </div>
                     @endif
                 </x-tardis::slide-in>
