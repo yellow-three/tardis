@@ -73,6 +73,37 @@ test('a definition that matches its table is healthy', function () {
     expect($check->toArray()['status'])->toBe('ok');
 });
 
+test('fields marked translatable whose type cannot be are reported, text ones are not', function () {
+    $definition = healthDefinition([
+        'order_column' => null,
+        'fields' => [
+            ['name' => 'title', 'type' => 'text'],
+            ['name' => 'body', 'type' => 'number', 'translatable' => true],
+            ['name' => 'tags', 'type' => 'belongs_to_many', 'relation' => 'tags', 'translatable' => true],
+            ['name' => 'subtitle', 'type' => 'text', 'translatable' => true],
+        ],
+    ]);
+
+    expect(DefinitionHealth::unsupportedTranslatableFields($definition))->toBe(['body', 'tags']);
+});
+
+test('tardis:doctor warns about a field marked translatable whose type cannot be', function () {
+    app(BreadManager::class)->save(healthDefinition([
+        'order_column' => null,
+        'fields' => [
+            ['name' => 'title', 'type' => 'text'],
+            ['name' => 'body', 'type' => 'number', 'translatable' => true],
+        ],
+    ]));
+
+    $check = collect(DoctorReport::run()->checks)->firstWhere('name', 'BREAD definitions');
+
+    expect($check->isFailure())->toBeFalse()
+        ->and($check->toArray()['status'])->toBe('warn')
+        ->and($check->toArray()['message'])->toContain('articles: ')
+        ->and($check->toArray()['message'])->toContain('body');
+});
+
 test('the builder review step warns before saving', function () {
     $warnings = Livewire::test('tardis::pages.bread-builder')
         ->set('model', HealthArticle::class)
@@ -82,4 +113,15 @@ test('the builder review step warns before saving', function () {
         ->reviewWarnings();
 
     expect(implode("\n", array_column($warnings, 'message')))->toContain('ghost');
+});
+
+test('the builder review step warns about a translatable flag the type ignores', function () {
+    $warnings = Livewire::test('tardis::pages.bread-builder')
+        ->set('model', HealthArticle::class)
+        ->call('detectFields')
+        ->set('fieldConfig.body', ['name' => 'body', 'type' => 'number', 'label' => 'Body', 'add' => true, 'edit' => true, 'translatable' => true])
+        ->instance()
+        ->reviewWarnings();
+
+    expect(implode("\n", array_column($warnings, 'message')))->toContain('body');
 });
