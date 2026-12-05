@@ -87,6 +87,180 @@ class FieldValidationRules
     }
 
     /**
+     * Custom validation messages declared on the fields, keyed so they match
+     * the rule keys for() builds: form.name.rule for a plain field,
+     * form.name.*.rule for a translatable locale or a list element, and
+     * form.addresses.*.street.rule (plus a locale wildcard when the parent is
+     * translatable) for a row sub-field.
+     *
+     * A message is a plain string, a locale map resolved for the active
+     * locale, or a translation key — the same shapes Translation::label()
+     * accepts. Entries with an unusable key or value are ignored.
+     *
+     * @param  array<int, array<string, mixed>>  $fields
+     * @return array<string, string>
+     */
+    public static function messages(array $fields, ?string $locale = null, string $context = 'add'): array
+    {
+        $messages = [];
+
+        foreach ($fields as $field) {
+            $name = $field['name'] ?? null;
+
+            if (! is_string($name) || $name === '') {
+                continue;
+            }
+
+            $field = static::withContext($field, $context);
+            $rows = static::rowRules($field, $context);
+
+            if ($rows !== []) {
+                static::addRowMessages($messages, $field, $name, $rows, $locale, $context);
+
+                continue;
+            }
+
+            if (static::hasElementRules($field)) {
+                static::addFieldMessages($messages, $field, $name, $locale, translatableElements: static::isTranslatable($field));
+
+                continue;
+            }
+
+            static::addFieldMessages($messages, $field, $name, $locale, translatableElements: false);
+        }
+
+        return $messages;
+    }
+
+    /**
+     * @param  array<string, string>  $messages
+     * @param  array<string, mixed>  $field
+     */
+    protected static function addFieldMessages(array &$messages, array $field, string $name, ?string $locale, bool $translatableElements): void
+    {
+        foreach (static::normalizedMessages($field, $locale) as $rule => $message) {
+            $messages['form.'.$name.'.'.$rule] = $message;
+            $messages['form.'.$name.'.*.'.$rule] = $message;
+
+            // A translatable list validates each element at form.name.{locale}.*.
+            if ($translatableElements) {
+                $messages['form.'.$name.'.*.*.'.$rule] = $message;
+            }
+        }
+    }
+
+    /**
+     * @param  array<string, string>  $messages
+     * @param  array<string, mixed>  $field
+     * @param  array<string, array<int, string>>  $rows
+     */
+    protected static function addRowMessages(array &$messages, array $field, string $name, array $rows, ?string $locale, string $context): void
+    {
+        // The container itself (required/array) may carry a message.
+        static::addFieldMessages($messages, $field, $name, $locale, translatableElements: false);
+
+        $translatable = static::isTranslatable($field);
+
+        foreach ($field['fields'] ?? [] as $subfield) {
+            if (! is_array($subfield)) {
+                continue;
+            }
+
+            $subName = $subfield['name'] ?? null;
+
+            if (! is_string($subName) || $subName === '' || ! isset($rows[$subName])) {
+                continue;
+            }
+
+            foreach (static::normalizedMessages(static::withContext($subfield, $context), $locale) as $rule => $message) {
+                $messages['form.'.$name.'.*.'.$subName.'.'.$rule] = $message;
+
+                // A translatable repeater validates rows at form.name.{locale}.*.sub.
+                if ($translatable) {
+                    $messages['form.'.$name.'.*.*.'.$subName.'.'.$rule] = $message;
+                }
+            }
+        }
+    }
+
+    /**
+     * The usable rule => message pairs from a field's validation_messages.
+     *
+     * @param  array<string, mixed>  $field
+     * @return array<string, string>
+     */
+    protected static function normalizedMessages(array $field, ?string $locale): array
+    {
+        $declared = $field['validation_messages'] ?? null;
+
+        if (! is_array($declared)) {
+            return [];
+        }
+
+        $messages = [];
+
+        foreach ($declared as $rule => $message) {
+            if (! is_string($rule) || trim($rule) === '') {
+                continue;
+            }
+
+            $resolved = static::resolveMessage($message, $locale);
+
+            if ($resolved === null || $resolved === '') {
+                continue;
+            }
+
+            $messages[trim($rule)] = $resolved;
+        }
+
+        return $messages;
+    }
+
+    /**
+     * Resolve a message value: plain string, locale map, or translation key.
+     */
+    protected static function resolveMessage(mixed $message, ?string $locale): ?string
+    {
+        if (is_string($message)) {
+            $resolved = Translation::label($message, null, $locale);
+
+            return $resolved !== '' ? $resolved : null;
+        }
+
+        if (is_array($message)) {
+            if (! static::isLocaleMap($message)) {
+                return null;
+            }
+
+            $resolved = Translation::label($message, array_keys($message), $locale);
+
+            return $resolved !== '' ? $resolved : null;
+        }
+
+        return null;
+    }
+
+    /**
+     * A locale map is a string-keyed array whose values are all strings.
+     *
+     * @param  array<mixed, mixed>  $value
+     */
+    protected static function isLocaleMap(array $value): bool
+    {
+        if ($value === []) {
+            return false;
+        }
+
+        foreach ($value as $key => $item) {
+            if (! is_string($key) || ! is_string($item)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /**
      * Replace a field's shared rule list with the one declared for the page
      * being validated, when there is one. An empty override is ignored, so a
      * blank "validation_edit" cannot silently drop every rule.
