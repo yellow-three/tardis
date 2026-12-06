@@ -1,6 +1,8 @@
+> **Tarihsel belge (R65):** Bu prompt artık izlenmiyor; güncel yol haritası `docs/backlog.md`, çalışma kuralları `docs/AGENTS.md`.
+
 # OpenCode gece görev prompt'u — Tardis tüm kalan fazlar
 
-Kullanıcı uyurken, soru sormadan çalışacak ajan için prompt. Genel çalışma kuralları ve mimari özeti için bkz. `docs/OPENCODE_PROMPT.md`; kalan işlerin güncel listesi `docs/backlog.md`. İş bittikçe buradaki sıra güncellenmeli.
+Kullanıcı uyurken, soru sormadan çalışacak ajan için prompt. Genel çalışma kuralları ve mimari özeti için bkz. `docs/archive/OPENCODE_PROMPT.md`; kalan işlerin güncel listesi `docs/backlog.md`. İş bittikçe buradaki sıra güncellenmeli.
 
 ````text
 Sen Tardis projesinde GECE BOYUNCA, kullanıcı uyurken, TEK BAŞINA çalışıyorsun. Kullanıcıya SORU SORMA, onay bekleme, durup cevap bekleme. Belirsiz bir durumda en güvenli/muhafazakâr seçeneği seç, nedenini not defterine yaz ve devam et. Kullanıcı sabah notlara bakıp seninle birlikte gözden geçirecek.
@@ -19,7 +21,7 @@ Dosyanın başında "KULLANICIYA SORULACAKLAR" bölümü olsun; sabah en üstte 
 ## 1. Önce oku (kod yazmadan)
 1. `.claude/AGENTS.md` — Livewire kuralları: yalnızca SFC/MFC anonim sınıflı bileşenler (`new class extends Component`), `class X extends Component` YASAK, sınıf `}; ?>` ile biter, `render()` yok, sayfalarda `#[Layout]`, alt bileşenlerde yok, `#[Title]` çeviri anahtarı taşır.
 2. `~/.claude/CLAUDE.md`, `~/.git-rules/AGENTS.md` — git kuralları.
-3. `docs/backlog.md`, `docs/OPENCODE_PROMPT.md` (çalışma kuralları + mimari özeti), `RELEASE_NOTES.md`, `UPGRADE.md`, `docs/constraints.md`, `docs/JS.md`, `docs/PLUGIN_GUIDE.md`, `research/06`, `research/07`.
+3. `docs/backlog.md`, `docs/archive/OPENCODE_PROMPT.md` (çalışma kuralları + mimari özeti), `RELEASE_NOTES.md`, `UPGRADE.md`, `docs/constraints.md`, `docs/JS.md`, `docs/PLUGIN_GUIDE.md`, `research/06`, `research/07`.
 
 ## 2. Git kuralları — GECE İÇİN ÖZEL
 - `master`'a ve `feat/modern-admin-redesign`'e DOĞRUDAN commit YOK. Hiçbir PR'ı MERGE ETME (kullanıcı uyuyor, onay veremez).

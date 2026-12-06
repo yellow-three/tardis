@@ -1,3 +1,5 @@
+> **Tarihsel belge (R65):** Bu prompt artık izlenmiyor; güncel yol haritası `docs/backlog.md`, çalışma kuralları `docs/AGENTS.md`.
+
 # OpenCode görev prompt'u — Tardis kalan işler
 
 Bu dosya, OpenCode'a (veya başka bir kod ajanına) yapıştırılacak görev prompt'udur. Kalan işlerin güncel listesi `docs/backlog.md`'dedir; iş bittikçe orayı ve bu dosyadaki "Yapılacaklar"ı güncelleyin.
