@@ -141,9 +141,9 @@ src/
   Commands/      artisan komutları (tardis:*)
   Contracts/     plugin arayüzleri (ThemePlugin, AuthorizationPlugin, …)
   Dashboard/     widget'lar ve pano düzeni
-  Database/      Database Explorer
+  Database/      migration/model üreticileri (MigrationWriter, ModelGenerator), seeder'lar
   Demo/          tardis:install --demo içeriği
-  Diagnostics/   tardis:doctor denetimleri, DefinitionHealth
+  Diagnostics/   tardis:doctor denetimleri (DoctorReport), log okuyucu
   Events/        BREAD olayları
   Facades/       Tardis facade
   Formfields/    alan tipleri (30 tip) ve kayıt defteri
