@@ -19,6 +19,11 @@ class ApiTicket extends Model
     protected $guarded = [];
 
     protected $hidden = ['secret_note'];
+
+    public function statusList(): array
+    {
+        return ['draft' => 'Draft', 'published' => 'Published'];
+    }
 }
 
 class ApiTicketUser extends Authenticatable
@@ -71,6 +76,7 @@ beforeEach(function () {
         $table->string('title');
         $table->integer('budget')->nullable();
         $table->string('secret_note')->nullable();
+        $table->string('status')->nullable();
         $table->unsignedBigInteger('user_id')->nullable();
         $table->timestamps();
     });
@@ -231,6 +237,27 @@ test('the API routes exist only when enabled', function () {
     $this->refreshApplication();
 
     expect(Route::has('tardis.api.index'))->toBeFalse();
+});
+
+test('the API validates a choice field against the model list method', function () use ($crud) {
+    app(JsonBreadSource::class)->save([
+        'slug' => 'tickets', 'model' => ApiTicket::class, 'name' => 'Ticket',
+        'fields' => [
+            ['name' => 'title', 'type' => 'text', 'validation' => ['required']],
+            ['name' => 'status', 'type' => 'select', 'validation' => ['nullable'], 'options' => ['archived' => 'Archived']],
+        ],
+    ]);
+    apiAllow($crud);
+
+    $this->actingAs($this->ada)
+        ->postJson('/api/tardis/tickets', ['title' => 'Bad', 'status' => 'archived'])
+        ->assertStatus(422)
+        ->assertJsonValidationErrors(['status']);
+
+    $this->actingAs($this->ada)
+        ->postJson('/api/tardis/tickets', ['title' => 'Good', 'status' => 'draft'])
+        ->assertCreated()
+        ->assertJsonPath('data.status', 'draft');
 });
 
 test('the API checks the rows of a repeater', function () {

@@ -108,6 +108,10 @@ class BreadDefinition
      * so the form, the validation keys, the saver, the list, the API and the
      * exports all treat it as a plain field.
      *
+     * Choice fields (select, select_multiple, radio) are resolved here against
+     * the BREAD model's {field}List() method too, so every reader receives the
+     * one list: the static options stay untouched when the method is absent.
+     *
      * @return array<string, mixed>
      */
     public function toDisplayArray(): array
@@ -128,6 +132,7 @@ class BreadDefinition
     protected function displayedFields(): array
     {
         $manager = app(FormfieldManager::class);
+        $options = app(FieldOptions::class);
 
         $fields = [];
 
@@ -140,6 +145,19 @@ class BreadDefinition
                 // as before this flag existed.
                 if (is_string($class) && is_a($class, Formfield::class, true) && ! $class::supportsTranslation()) {
                     unset($field['translatable']);
+                }
+            }
+
+            if (is_array($field) && $options->supports($field)) {
+                // Never trust a marker from a stored definition: only this
+                // resolver decides whether the options came from the model.
+                unset($field[FieldOptions::MODEL_KEY]);
+
+                $resolved = $options->resolve($this->model, $field);
+
+                if ($resolved !== null) {
+                    $field['options'] = $resolved;
+                    $field[FieldOptions::MODEL_KEY] = true;
                 }
             }
 

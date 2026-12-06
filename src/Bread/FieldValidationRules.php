@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Tardis\Bread;
 
 use Illuminate\Http\UploadedFile;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\In;
 use Tardis\Support\Translation;
 
 /**
@@ -38,7 +40,7 @@ class FieldValidationRules
      * @param  array<string, mixed>  $form  The current form values, used to decide whether file rules apply.
      * @param  string|null  $activeLocale  The locale being edited, for "active" validation mode.
      * @param  string  $context  "add" or "edit": picks validation_add / validation_edit over the shared list.
-     * @return array<string, array<int, string>>
+     * @return array<string, array<int, string|In>>
      */
     public static function for(array $fields, array $form = [], ?string $activeLocale = null, string $context = 'add'): array
     {
@@ -60,12 +62,14 @@ class FieldValidationRules
 
             if ($rows !== []) {
                 static::addRowRules($rules, $field, $name, $rows, $form, $activeLocale);
+                static::addChoiceRules($rules, $field, $name, $activeLocale);
 
                 continue;
             }
 
             if (static::hasElementRules($field)) {
                 static::addElementRules($rules, $field, $name, $form, $activeLocale);
+                static::addChoiceRules($rules, $field, $name, $activeLocale);
 
                 continue;
             }
@@ -77,10 +81,13 @@ class FieldValidationRules
                     $rules['form.'.$name.'.'.$locale] = static::field($field, data_get($form, $name.'.'.$locale));
                 }
 
+                static::addChoiceRules($rules, $field, $name, $activeLocale);
+
                 continue;
             }
 
             $rules['form.'.$name] = static::field($field, $form[$name] ?? null);
+            static::addChoiceRules($rules, $field, $name, $activeLocale);
         }
 
         return $rules;
@@ -296,7 +303,7 @@ class FieldValidationRules
      * container; the item rules are applied to "form.name.*", only when the
      * array is present, so an optional empty list is not rejected.
      *
-     * @param  array<string, array<int, string>>  $rules
+     * @param  array<string, array<int, string|In>>  $rules
      * @param  array<string, mixed>  $field
      * @param  array<string, mixed>  $form
      */
@@ -317,6 +324,59 @@ class FieldValidationRules
 
         $rules['form.'.$name] = static::arrayContainer($field);
         $rules['form.'.$name.'.*'] = $elements;
+    }
+
+    /**
+     * A model-backed select or radio is a real choice: its rule rejects a
+     * value the model method no longer offers. select_multiple holds a list,
+     * so its in-rule belongs on each item instead (addChoiceRules()).
+     *
+     * @param  array<string, mixed>  $field
+     */
+    protected static function choiceRule(array $field): ?In
+    {
+        if (! FieldOptions::fromModel($field)) {
+            return null;
+        }
+
+        /** @var array<int|string, mixed>|null $options */
+        $options = $field['options'] ?? null;
+
+        if (! is_array($options)) {
+            return null;
+        }
+
+        return Rule::in(array_map('strval', array_keys($options)));
+    }
+
+    /**
+     * Validate every item of a model-backed select_multiple against the same
+     * list. A translatable multi-select keeps one list per locale.
+     *
+     * @param  array<string, array<int, string|In>>  $rules
+     * @param  array<string, mixed>  $field
+     */
+    protected static function addChoiceRules(array &$rules, array $field, string $name, ?string $activeLocale): void
+    {
+        if (($field['type'] ?? null) !== 'select_multiple') {
+            return;
+        }
+
+        $rule = static::choiceRule($field);
+
+        if ($rule === null) {
+            return;
+        }
+
+        if (static::isTranslatable($field)) {
+            foreach (static::validatedLocales($field, $activeLocale) as $locale) {
+                $rules['form.'.$name.'.'.$locale.'.*'][] = $rule;
+            }
+
+            return;
+        }
+
+        $rules['form.'.$name.'.*'][] = $rule;
     }
 
     /**
@@ -389,7 +449,7 @@ class FieldValidationRules
      * Validate the list itself, that each row is an array, and each sub-field
      * of each row ("form.name.*.sub").
      *
-     * @param  array<string, array<int, string>>  $rules
+     * @param  array<string, array<int, string|In>>  $rules
      * @param  array<string, mixed>  $field
      * @param  array<string, array<int, string>>  $rows
      * @param  array<string, mixed>  $form
@@ -517,7 +577,7 @@ class FieldValidationRules
      * regex:/^(a|b)$/ contains a pipe and would be split in two.
      *
      * @param  array<string, mixed>  $field
-     * @return array<int, string>
+     * @return array<int, string|In>
      */
     public static function field(array $field, mixed $value = null): array
     {
@@ -538,6 +598,14 @@ class FieldValidationRules
 
             if (! empty($field['max_size'])) {
                 $rules[] = 'max:'.(int) $field['max_size'];
+            }
+        }
+
+        if (in_array($field['type'] ?? null, ['select', 'radio'], true)) {
+            $choice = static::choiceRule($field);
+
+            if ($choice !== null) {
+                $rules[] = $choice;
             }
         }
 
