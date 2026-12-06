@@ -5,6 +5,7 @@ All notable changes to this package. The format follows [Keep a Changelog](https
 ## [Unreleased]
 
 ### Added
+- Front-end `image()` / `thumbnail()` helpers (and prefixed `tardis_image()` / `tardis_thumbnail()`) that resolve a stored image path to its disk URL, return a default for empty values, pass absolute/root-relative URLs through, and fall back to the original when a named thumbnail file is missing (R74).
 - A formfield type can declare it cannot be translatable (`Formfield::supportsTranslation()`, static): every built-in type whose value is not text (numbers, dates, booleans, uploads, media, relations, `repeater`, …) refuses, so a definition marking such a field `translatable: true` has the key ignored everywhere (form, saving, validation keys, list, API) and reported by `tardis:doctor` and the BREAD builder's review step; a host-registered type inherits the default (allowed) (R72).
 - A BREAD field (and a repeater/has_many sub-field) can declare per-rule `validation_messages` (plain string, locale map or translation key) so validation errors show a custom text instead of Laravel's default (R60).
 - Two optional field keys clip a long BREAD list cell per field: `strip_tags` (bool) shows the value without HTML tags, entities decoded and whitespace collapsed, and `display_length` (positive int) clips it to that many characters with an ellipsis, the full text staying in the cell's hover `title`. Only the list reads them; the read page, the CSV/XLSX export and the API keep the full value, and the builder's field options drawer edits both (R71).

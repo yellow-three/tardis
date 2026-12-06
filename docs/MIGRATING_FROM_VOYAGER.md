@@ -50,8 +50,8 @@ Read the report, then run it without `--dry-run`. `--only=bread,menus,settings,r
 | `setting('site.title')` | `setting('site.title')` (or `tardis_setting()`), same `group.key` |
 | `menu('main')` (HTML) | `<x-tardis::site-menu name="main" />` |
 | `menu('main', '_json')` | `menu('main')`: the items as a tree |
-| `Voyager::image($path)` | `Storage::disk('public')->url($path)` |
-| thumbnail `Voyager::image($post->getThumbnail($post->image, 'small'))` | `Storage::disk('public')->url(\Tardis\Formfields\Types\ImageField::thumbnailPath($post->image, 'small'))` |
+| `Voyager::image($path)` | `image($path)` (or `tardis_image()`) |
+| thumbnail `Voyager::image($post->getThumbnail($post->image, 'small'))` | `thumbnail($post->image, 'small')` (falls back to the original when the thumbnail is missing) |
 | `Voyager::can('browse_posts')` | `app(\Tardis\Auth\BreadAuthorization::class)->allows('browse', 'posts')` |
 | `TCG\Voyager\Traits\Translatable` | a field with `"translatable": true` stores a locale map in the column; read it with `\Tardis\Support\Translation::value($post->title)` |
 | `voyager.*` route names | `tardis.*`: `tardis.bread.index` (with `slug`), `tardis.bread.edit`, `tardis.dashboard` |
