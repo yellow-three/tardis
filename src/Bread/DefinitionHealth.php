@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Tardis\Bread;
 
 use Illuminate\Support\Facades\Schema;
+use Tardis\Formfields\Formfield;
+use Tardis\Formfields\FormfieldManager;
 
 /**
  * Does a BREAD definition still match its table? A field whose column was
@@ -54,6 +56,36 @@ final class DefinitionHealth
         }
 
         return array_values(array_unique(array_diff($wanted, $columns)));
+    }
+
+    /**
+     * Fields marked translatable whose type cannot hold a locale map. The key
+     * is ignored at runtime (BreadDefinition::toDisplayArray() drops it, the
+     * field behaves as plain), so nothing breaks — this reports the leftover
+     * so the administrator can remove it from the definition.
+     *
+     * @param  array<string, mixed>|BreadDefinition  $definition
+     * @return list<string> the offending field names
+     */
+    public static function unsupportedTranslatableFields(array|BreadDefinition $definition): array
+    {
+        $data = $definition instanceof BreadDefinition ? $definition->toArray() : $definition;
+
+        $offending = [];
+
+        foreach ((array) ($data['fields'] ?? []) as $field) {
+            if (! is_array($field) || empty($field['translatable'])) {
+                continue;
+            }
+
+            $class = app(FormfieldManager::class)->resolveType((string) ($field['type'] ?? ''));
+
+            if (is_string($class) && is_a($class, Formfield::class, true) && ! $class::supportsTranslation()) {
+                $offending[] = (string) ($field['name'] ?? '');
+            }
+        }
+
+        return array_values(array_filter($offending, fn (string $name): bool => $name !== ''));
     }
 
     /**

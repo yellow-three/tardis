@@ -125,6 +125,11 @@ class ImageField extends FileField
         return is_numeric($value) && (int) $value > 0 ? (int) $value : null;
     }
 
+    public static function supportsTranslation(): bool
+    {
+        return false;
+    }
+
     public function type(): string
     {
         return 'image';

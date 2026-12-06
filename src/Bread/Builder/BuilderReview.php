@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tardis\Bread\Builder;
 
+use Tardis\Bread\DefinitionHealth;
+
 /**
  * The advisories on the BREAD builder's review step, worked out from the
  * builder's state alone so the user can judge a BREAD before writing it.
@@ -106,6 +108,10 @@ final class BuilderReview
 
         if ($this->searchKey !== '' && ! ($this->browseColumns[$this->searchKey]['searchable'] ?? false)) {
             $warnings[] = self::warning('warning', 'search_key_not_searchable', ['key' => $this->searchKey]);
+        }
+
+        if (($unsupported = DefinitionHealth::unsupportedTranslatableFields(['fields' => $this->fieldConfig])) !== []) {
+            $warnings[] = self::warning('warning', 'unsupported_translatable', ['fields' => implode(', ', $unsupported)]);
         }
 
         return $warnings;

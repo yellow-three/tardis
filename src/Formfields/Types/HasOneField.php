@@ -91,6 +91,11 @@ class HasOneField extends Formfield
         return $this;
     }
 
+    public static function supportsTranslation(): bool
+    {
+        return false;
+    }
+
     public function type(): string
     {
         return 'has_one';
