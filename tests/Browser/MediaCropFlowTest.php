@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
+use Tardis\Media\MediaManager;
 use Tardis\Models\Media;
 use Tests\Browser\Support\BrowserUser;
 
@@ -22,8 +23,55 @@ beforeEach(function () {
 
     $this->artisan('migrate');
 
+    cleanupCropBrowserFiles();
+
     BrowserUser::create(['name' => 'Ada', 'email' => 'ada@example.test', 'password' => Hash::make('correct horse')]);
 });
+
+afterEach(fn () => cleanupCropBrowserFiles());
+
+/** Remove the real public-disk files this test writes, including leftovers from a crashed run. */
+function cleanupCropBrowserFiles(): void
+{
+    $disk = Storage::disk('public');
+
+    if (Schema::hasTable((new Media)->getTable())) {
+        // Thumbnails for the media rows this test owns (keyed by media id).
+        $thumbnailPaths = Media::query()
+            ->where('path', 'media/photo.jpg')
+            ->orWhere('path', 'like', 'media/photo-cropped%')
+            ->pluck('thumbnail_path')
+            ->filter(fn (mixed $path): bool => is_string($path) && $path !== '');
+
+        foreach ($thumbnailPaths as $thumbnailPath) {
+            $disk->delete($thumbnailPath);
+        }
+
+        // Orphaned thumbnails left by a crashed previous run whose DB rows are gone.
+        if ($disk->directoryExists(MediaManager::THUMBNAIL_ROOT)) {
+            $knownThumbnailPaths = Media::query()
+                ->whereNotNull('thumbnail_path')
+                ->pluck('thumbnail_path')
+                ->all();
+
+            foreach ($disk->files(MediaManager::THUMBNAIL_ROOT) as $thumbnail) {
+                if (! in_array($thumbnail, $knownThumbnailPaths, true)) {
+                    $disk->delete($thumbnail);
+                }
+            }
+        }
+    }
+
+    $disk->delete('media/photo.jpg');
+
+    if ($disk->directoryExists('media')) {
+        foreach ($disk->files('media') as $file) {
+            if (str_starts_with(basename($file), 'photo-cropped') && str_ends_with($file, '.jpg')) {
+                $disk->delete($file);
+            }
+        }
+    }
+}
 
 /** A real 100x80 JPEG, encoded for the browser and written for the server. */
 function mediaCropBrowserImage(): string
