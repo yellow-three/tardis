@@ -260,7 +260,7 @@ new #[Title('tardis::roles.roles')] #[Layout('tardis::layouts.admin')] class ext
                         @endif
                     </div>
                     <div class="card-actions justify-end mt-4">
-                        <button wire:click="editRole({{ $role['id'] }}" class="btn btn-ghost btn-sm">
+                        <button wire:click="editRole({{ $role['id'] }})" class="btn btn-ghost btn-sm">
                             <x-tardis::icon name="pencil-square" class="w-4 h-4" />
                         </button>
                         <button wire:click="confirmDelete({{ $role['id'] }})" class="btn btn-ghost btn-sm text-error">
