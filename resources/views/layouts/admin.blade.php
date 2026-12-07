@@ -1,12 +1,13 @@
 <!DOCTYPE html>
 @php($tardisTheme = app(\Tardis\Theme\ThemePreference::class)->resolve(auth()->id()))
+@php($adminTitleSetting = filled($t = app(\Tardis\Settings\SettingsManager::class)->get('admin.title')) ? $t : null)
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ \Tardis\Support\Locales::direction() }}" data-theme="{{ $tardisTheme['mode'] === 'light' ? $tardisTheme['light'] : $tardisTheme['dark'] }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>{{ isset($title) ? __($title) : __('tardis::shell.brand.admin') }} - {{ __('tardis::shell.brand.name') }}</title>
+    <title>{{ isset($title) ? __($title) : ($adminTitleSetting ?? __('tardis::shell.brand.admin')) }} - {{ $adminTitleSetting ?? __('tardis::shell.brand.name') }}</title>
 
     <x-tardis::head :theme="$tardisTheme" />
 </head>
@@ -24,7 +25,7 @@
                     <button type="submit" class="btn btn-xs">{{ __('tardis::shell.impersonation_leave') }}</button>
                 </form>
             @endif
-            <x-tardis::admin-header :title="isset($title) ? __($title) : __('tardis::shell.brand.admin')" />
+            <x-tardis::admin-header :title="isset($title) ? __($title) : ($adminTitleSetting ?? __('tardis::shell.brand.admin'))" />
 
             <main id="main-content" tabindex="-1" class="flex-1 p-4 lg:p-6">
                 {{ $slot }}

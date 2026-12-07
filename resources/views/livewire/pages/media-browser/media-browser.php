@@ -10,6 +10,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 use Tardis\Auth\Abilities;
 use Tardis\Auth\BreadAuthorization;
 use Tardis\Media\MediaManager;
+use Tardis\Media\MediaSettings;
 use Tardis\Media\MediaUsage;
 
 new #[Title('tardis::shell.titles.media')] #[Layout('tardis::layouts.admin')] class extends Component
@@ -268,13 +269,14 @@ new #[Title('tardis::shell.titles.media')] #[Layout('tardis::layouts.admin')] cl
 
         $files = is_array($this->newUploads) ? $this->newUploads : [$this->newUploads];
 
-        $allowed = implode(',', (array) config('tardis.media.allowed_mimes', []));
+        $mediaSettings = app(MediaSettings::class);
+        $allowed = implode(',', $mediaSettings->allowedExtensions());
 
         $this->validate([
             'newUploads.*' => array_values(array_filter([
                 'required',
                 'file',
-                'max:'.config('tardis.media.max_file_size', 10240),
+                'max:'.$mediaSettings->maxFileSizeKb(),
                 // The disk is usually public: without an allow-list a .php or
                 // .html upload is served (or executed) from the web root.
                 $allowed !== '' ? 'extensions:'.$allowed : null,
@@ -500,7 +502,7 @@ new #[Title('tardis::shell.titles.media')] #[Layout('tardis::layouts.admin')] cl
     /** @return list<array{source: string, label: string, url: ?string}> */
     protected function usageOf(string $relativePath): array
     {
-        return app(MediaUsage::class)->find(trim((string) config('tardis.media.path', 'media'), '/').'/'.ltrim($relativePath, '/'));
+        return app(MediaUsage::class)->find(trim(app(MediaSettings::class)->path(), '/').'/'.ltrim($relativePath, '/'));
     }
 
     protected function deleteTarget(MediaManager $manager, string $relativePath): void

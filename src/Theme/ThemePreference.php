@@ -33,10 +33,20 @@ class ThemePreference
         $stored = $this->preferences->get($userId, 'theme', []);
         $stored = is_array($stored) ? $stored : [];
 
+        $modeCandidates = [$stored['mode'] ?? null, $this->setting('mode')];
+        if (! $this->hasSetting('appearance.mode')) {
+            $modeCandidates[] = $this->legacyDarkMode();
+        }
+
+        $darkCandidates = [$stored['dark'] ?? null, $this->setting('theme_dark')];
+        if (! $this->hasSetting('appearance.theme_dark')) {
+            $darkCandidates[] = $this->legacyTheme();
+        }
+
         return [
-            'mode' => $this->pickMode([$stored['mode'] ?? null, $this->setting('mode')]),
+            'mode' => $this->pickMode($modeCandidates),
             'light' => $this->pickTheme('light', [$stored['light'] ?? null, $this->setting('theme_light')]),
-            'dark' => $this->pickTheme('dark', [$stored['dark'] ?? null, $this->setting('theme_dark')]),
+            'dark' => $this->pickTheme('dark', $darkCandidates),
         ];
     }
 
@@ -110,6 +120,52 @@ class ThemePreference
         }
 
         return $scheme === 'light' ? 'tardis-light' : 'tardis-dark';
+    }
+
+    protected function legacyDarkMode(): ?string
+    {
+        if (! $this->hasSetting('admin.dark-mode')) {
+            return null;
+        }
+
+        $value = $this->rawSetting('admin.dark-mode');
+
+        if ($value === true || $value === 1 || $value === '1') {
+            return 'dark';
+        }
+
+        if ($value === false || $value === 0 || $value === '0') {
+            return 'light';
+        }
+
+        return null;
+    }
+
+    protected function legacyTheme(): ?string
+    {
+        $value = $this->rawSetting('admin.theme');
+
+        return is_string($value) && $value !== '' ? $value : null;
+    }
+
+    protected function hasSetting(string $key): bool
+    {
+        try {
+            return $this->settings->all()->contains(fn ($setting) => $setting->getFullKey() === $key);
+        } catch (\Throwable) {
+            return false;
+        }
+    }
+
+    protected function rawSetting(string $key): mixed
+    {
+        try {
+            $setting = $this->settings->all()->first(fn ($setting) => $setting->getFullKey() === $key);
+
+            return $setting?->value;
+        } catch (\Throwable) {
+            return null;
+        }
     }
 
     protected function setting(string $key): mixed

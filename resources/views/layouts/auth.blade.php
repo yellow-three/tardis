@@ -1,12 +1,13 @@
 <!DOCTYPE html>
 @php($tardisTheme = app(\Tardis\Theme\ThemePreference::class)->resolve(auth()->id()))
+@php($adminTitleSetting = filled($t = app(\Tardis\Settings\SettingsManager::class)->get('admin.title')) ? $t : null)
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ \Tardis\Support\Locales::direction() }}" data-theme="{{ $tardisTheme['mode'] === 'light' ? $tardisTheme['light'] : $tardisTheme['dark'] }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>{{ isset($title) ? __($title) : __('tardis::auth.login') }} - {{ __('tardis::shell.brand.name') }}</title>
+    <title>{{ isset($title) ? __($title) : __('tardis::auth.login') }} - {{ $adminTitleSetting ?? __('tardis::shell.brand.name') }}</title>
 
     <x-tardis::head scope="auth" :theme="$tardisTheme" />
 </head>
@@ -16,7 +17,7 @@
             <div class="inline-flex items-center justify-center w-16 h-16 bg-primary rounded-2xl mb-4">
                 <span class="text-primary-content text-2xl font-bold">T</span>
             </div>
-            <h1 class="text-2xl font-bold">{{ __('tardis::shell.brand.admin') }}</h1>
+            <h1 class="text-2xl font-bold">{{ $adminTitleSetting ?? __('tardis::shell.brand.admin') }}</h1>
         </div>
 
         <div class="card bg-base-100 shadow-xl">

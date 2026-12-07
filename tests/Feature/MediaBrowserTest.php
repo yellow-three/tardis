@@ -3,11 +3,13 @@
 declare(strict_types=1);
 
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 use Tardis\Media\MediaManager;
 use Tardis\Models\Media;
+use Tardis\Settings\SettingsManager;
 
 beforeEach(function () {
     Schema::dropIfExists('tardis_media');
@@ -413,3 +415,20 @@ test('the media screen pages a large folder and keeps the total', function () {
     $page->call('goToPage', 9)->assertSet('page', 3)
         ->set('searchQuery', 'b')->assertSet('page', 1)->assertSet('totalFiles', 1);
 });
+
+test('an upload rejected by the media.allowed-extensions setting is refused', function () {
+    $settingsFile = storage_path('tardis/settings/settings.json');
+    File::delete($settingsFile);
+    app()->forgetInstance(SettingsManager::class);
+    app(SettingsManager::class)->set('media.allowed-extensions', ['jpg', 'png']);
+
+    Livewire::test('tardis::pages.media-browser')
+        ->set('newUploads', UploadedFile::fake()->create('report.pdf', 1))
+        ->assertHasErrors('newUploads.*');
+
+    Storage::disk('public')->assertMissing('media/report.pdf');
+    expect(Media::query()->count())->toBe(0);
+
+    File::delete($settingsFile);
+    app()->forgetInstance(SettingsManager::class);
+})->skip(onDatabaseState(), 'writes the state file');

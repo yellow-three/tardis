@@ -13,6 +13,7 @@ Most changes need no fork: register something in a service provider of your appl
 - [Soft deletes](#soft-deletes)
 - [Export, import and bulk actions on every match](#export-import-and-bulk-actions-on-every-match)
 - [Who sees what](#who-sees-what)
+- [Panel settings](#panel-settings)
 
 ## Actions on records
 
@@ -243,3 +244,27 @@ When the model uses `SoftDeletes` and the definition has `"soft_delete": true` (
 - A field's `ability` (`"ability": "see salaries"`): the field is hidden from lists, record pages, forms, export, import and history for users without it.
 - `policy`: the word abilities are built from, when several BREADs should share permissions (`"policy": "content"` → `browse content`, `edit content`).
 - A Laravel policy for the model keeps working: `Tardis\Policies\BasePolicy` answers through the same abilities the pages check.
+
+## Panel settings
+
+The panel reads these keys from the Settings screen (`app(\Tardis\Settings\SettingsManager::class)->get(...)`). A missing or blank value keeps the behaviour the panel had before the setting existed.
+
+| Key | Changes | Limits / notes |
+| --- | --- | --- |
+| `admin.title` | The panel name: the `<title>` suffix on admin and sign-in pages, the default header title, and the sign-in heading. | Blank falls back to the built-in translation (`tardis::shell.brand.name` / `tardis::shell.brand.admin`). |
+| `admin.sidebar-title` | The first line of the sidebar brand. | Blank falls back to `tardis::shell.brand.name`. |
+| `admin.sidebar-description` | The second line of the sidebar brand. | Blank falls back to `tardis::shell.brand.panel`. |
+| `admin.icon-size` | Size of the sidebar menu icons (Tailwind spacing step). | Clamped to 4–8. Missing/blank keeps the current icon size. |
+| `admin.ui-components` | Shows or hides the UI components reference page in the menu. | `hide` hides it; any other value shows it. |
+| `admin.dark-mode` | Legacy fallback for the default colour mode. | Used only when `appearance.mode` is missing: `true` → `dark`, `false` → `light`. |
+| `admin.theme` | Legacy fallback for the default dark theme. | Used only when `appearance.theme_dark` is missing, and only when it names a valid theme for the dark slot; otherwise ignored. |
+| `appearance.mode` | Default colour mode (`light`, `dark`, `system`). | A user's own preference wins over this. |
+| `appearance.theme_light` | Default theme used in light mode. | Must be a valid light theme; a user's own preference wins. |
+| `appearance.theme_dark` | Default theme used in dark mode. | Must be a valid dark theme; a user's own preference wins. |
+| `appearance.custom_css` | Extra CSS injected into the panel. | Stored and rendered as configured. |
+| `media.allowed-extensions` | File extensions the media library accepts. | Can only narrow `tardis.media.allowed_mimes` from config (case-insensitive, dots ignored). An empty result or missing value falls back to config. |
+| `media.max-file-size` | Maximum upload size in megabytes. | Can only lower `tardis.media.max_file_size` (KB) from config; `0` or missing falls back to config. |
+| `media.disk` | Filesystem disk used for the media library. | Honoured only when the disk is defined in `config('filesystems.disks')`; otherwise config (`tardis.media.disk`). |
+| `media.path` | Base folder for the media library on the disk. | `/` or empty falls back to config (`tardis.media.path`). Values containing `..`, backslashes, or absolute paths are ignored (config is used). |
+
+The `auth.*` settings keys are stored but not wired into the authentication flow yet.

@@ -3,6 +3,14 @@
     $pluginManager = app(\Tardis\Plugins\PluginManager::class);
     $menuManager->collectFromPlugins($pluginManager);
     $items = $menuManager->tree();
+    $sidebarTitle = filled($v = app(\Tardis\Settings\SettingsManager::class)->get('admin.sidebar-title')) ? $v : null;
+    $sidebarDescription = filled($v = app(\Tardis\Settings\SettingsManager::class)->get('admin.sidebar-description')) ? $v : null;
+    $iconStepRaw = app(\Tardis\Settings\SettingsManager::class)->get('admin.icon-size');
+    $menuIconStyle = null;
+    if (is_numeric($iconStepRaw) && filled($iconStepRaw)) {
+        $iconStep = max(4, min(8, (int) $iconStepRaw));
+        $menuIconStyle = 'width: calc(var(--spacing) * '.$iconStep.'); height: calc(var(--spacing) * '.$iconStep.')';
+    }
 @endphp
 
 <div class="drawer-side z-40 is-drawer-close:overflow-visible">
@@ -14,8 +22,8 @@
                 <span class="font-bold text-lg leading-none">T</span>
             </div>
             <div class="tardis-sidebar-label min-w-0">
-                <p class="font-bold text-sm leading-tight tracking-tight">{{ __('tardis::shell.brand.name') }}</p>
-                <p class="text-[11px] leading-tight text-base-content/60 truncate">{{ __('tardis::shell.brand.panel') }}</p>
+                <p class="font-bold text-sm leading-tight tracking-tight">{{ $sidebarTitle ?? __('tardis::shell.brand.name') }}</p>
+                <p class="text-[11px] leading-tight text-base-content/60 truncate">{{ $sidebarDescription ?? __('tardis::shell.brand.panel') }}</p>
             </div>
         </div>
 
@@ -33,7 +41,7 @@
 
                 <ul class="menu menu-md w-full gap-1 mb-2">
                     @foreach ($sectionItems as $item)
-                        @include('tardis::partials.menu-item', ['item' => $item, 'level' => 0])
+                        @include('tardis::partials.menu-item', ['item' => $item, 'level' => 0, 'iconStyle' => $menuIconStyle])
                     @endforeach
                 </ul>
             @endforeach
