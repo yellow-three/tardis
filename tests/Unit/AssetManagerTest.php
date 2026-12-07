@@ -179,27 +179,32 @@ test('the core script carries data-navigate-once in production and dev mode', fu
 
 test('plugin and host scripts do not carry data-navigate-once', function () {
     $hotPath = AssetManager::packageHotPath();
+    $previous = is_file($hotPath) ? file_get_contents($hotPath) : null;
     @unlink($hotPath);
 
-    config()->set('tardis.assets.js', ['/vendor/host/extra.js']);
+    try {
+        config()->set('tardis.assets.js', ['/vendor/host/extra.js']);
 
-    $pluginManager = app(PluginManager::class);
-    $jsPlugin = new class implements JS
-    {
-        public function provideJS(): string
+        $pluginManager = app(PluginManager::class);
+        $jsPlugin = new class implements JS
         {
-            return 'console.log("plugin-once");';
-        }
-    };
+            public function provideJS(): string
+            {
+                return 'console.log("plugin-once");';
+            }
+        };
 
-    $pluginManager->register('test-js-once', $jsPlugin::class);
-    $pluginManager->enable('test-js-once');
+        $pluginManager->register('test-js-once', $jsPlugin::class);
+        $pluginManager->enable('test-js-once');
 
-    $scripts = app(AssetManager::class)->scripts();
+        $scripts = app(AssetManager::class)->scripts();
 
-    expect($scripts)->toContain('data-navigate-once')
-        ->and($scripts)->toContain('<script src="/vendor/host/extra.js" defer></script>')
-        ->and($scripts)->not->toContain('extra.js" defer data-navigate-once')
-        ->and($scripts)->toMatch('/<script[^>]*>console\.log\("plugin-once"\);<\/script>/')
-        ->and($scripts)->not->toMatch('/<script[^>]*data-navigate-once[^>]*>console\.log\("plugin-once"\);<\/script>/');
+        expect($scripts)->toContain('data-navigate-once')
+            ->and($scripts)->toContain('<script src="/vendor/host/extra.js" defer></script>')
+            ->and($scripts)->not->toContain('extra.js" defer data-navigate-once')
+            ->and($scripts)->toMatch('/<script[^>]*>console\.log\("plugin-once"\);<\/script>/')
+            ->and($scripts)->not->toMatch('/<script[^>]*data-navigate-once[^>]*>console\.log\("plugin-once"\);<\/script>/');
+    } finally {
+        $previous === null ? @unlink($hotPath) : file_put_contents($hotPath, $previous);
+    }
 });
