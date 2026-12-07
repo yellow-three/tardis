@@ -78,6 +78,18 @@ Notes:
   }
   ```
 - `element_validation` is a list of rules for each item of a list value (`simple_array`, `tags`, `select_multiple`): `"element_validation": ["email"]`.
+- `select`, `select_multiple` and `radio` take their choices from `options` (`value => label`). If the BREAD's model defines a public `{camelName}List()` method, it is called on a model instance and its return value replaces `options`: an array `value => label`, a list of values (each value is both key and label) or a `Collection`. Field `post_status` looks for `postStatusList()`. Labels may be translation keys or locale maps. The form, the validation (`in`), the list/read labels, the JSON API and the CSV all use that one list; a method that throws or returns something unusable logs a warning and leaves the static `options` in place. A field without the method behaves exactly as before.
+
+  ```php
+  // app/Models/Post.php
+  public function statusList(): array
+  {
+      return [
+          'draft' => 'Draft',
+          'published' => 'Published',
+      ];
+  }
+  ```
 - `repeater` and `has_many` check each row: give an entry in `fields` its own `validation` (or `validation_add` / `validation_edit`), for example `{"name": "url", "validation": ["required", "url"]}`. A blank `repeater` row is dropped when saving, so `required` only counts in a row where another sub-field is filled; in `has_many` it counts in every row.
 - `image` takes the file field's keys (`disk`, `directory`, `mimes`, `max_size`) plus `resize` (`{"width": 1600, "height": null}`, fitted, never enlarged), `quality` (1–100, default 90) and `thumbnails` (`[{"name": "small", "width": 300, "height": 300, "crop": true}]`, stored next to the image as `photo-small.jpg`). Processing uses PHP's GD extension; without it the original is stored and no thumbnails are made.
 - `order_column` sorts the list; with it set, the list offers an **Order** page (`/admin/{slug}/order`, needs `edit {slug}`) where records are dragged into order and saved as positions 1, 2, 3… in that column. `order_display_column` names the column shown for each record there (default: `search_key`).

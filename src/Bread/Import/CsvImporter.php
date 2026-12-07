@@ -15,6 +15,7 @@ use Tardis\Bread\BreadDefinition;
 use Tardis\Bread\BreadQuery;
 use Tardis\Bread\BreadSaver;
 use Tardis\Bread\Export\CsvExporter;
+use Tardis\Bread\FieldOptions;
 use Tardis\Bread\FieldValidationRules;
 use Tardis\Bread\Livewire\ReadsBreadDefinition;
 use Tardis\Bread\MissingColumnsException;
@@ -180,7 +181,7 @@ final class CsvImporter
                     continue;
                 }
 
-                $value = $this->value((string) ($cells[$index] ?? ''));
+                $value = $this->cellValue($field, (string) ($cells[$index] ?? ''));
                 $fields[] = $field;
                 $form[(string) $field['name']] = $value;
             }
@@ -239,6 +240,70 @@ final class CsvImporter
         }
 
         return new ImportResult($created, $updated, [], $ignored);
+    }
+
+    /**
+     * A cell as the field wants it. The export writes a model option's label,
+     * so an import accepts either that label or the stored value; a
+     * select_multiple cell carries a JSON (or comma-separated) list and comes
+     * back as a list of stored values.
+     *
+     * @param  array<string, mixed>  $field
+     */
+    private function cellValue(array $field, string $cell): mixed
+    {
+        $value = $this->value($cell);
+
+        if ($value === null || ! FieldOptions::fromModel($field)) {
+            return $value;
+        }
+
+        if (($field['type'] ?? null) === 'select_multiple') {
+            $items = json_decode($value, true);
+            $items = is_array($items) ? $items : array_map('trim', explode(',', $value));
+
+            return array_values(array_filter(array_map(
+                fn (mixed $item): ?string => $this->choiceKey($field, is_scalar($item) ? (string) $item : null),
+                $items,
+            ), fn (?string $item): bool => $item !== null && $item !== ''));
+        }
+
+        if (in_array($field['type'] ?? null, ['select', 'radio'], true)) {
+            return $this->choiceKey($field, $value);
+        }
+
+        return $value;
+    }
+
+    /**
+     * The stored value for a cell that may hold either the value or its label.
+     *
+     * @param  array<string, mixed>  $field
+     */
+    private function choiceKey(array $field, ?string $value): ?string
+    {
+        if ($value === null || $value === '') {
+            return $value;
+        }
+
+        /** @var array<int|string, mixed>|null $options */
+        $options = $field['options'] ?? null;
+
+        if (! is_array($options)) {
+            return $value;
+        }
+
+        if (array_key_exists($value, $options)) {
+            return $value;
+        }
+
+        foreach ($options as $key => $label) {
+            if (is_string($label) && $label === $value) {
+                return (string) $key;
+            }
+        }
+
+        return $value;
     }
 
     /** An empty cell is null; a quote the export added before a formula is removed. */
