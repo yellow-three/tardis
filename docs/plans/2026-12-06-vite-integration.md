@@ -1,4 +1,4 @@
-Durum: taslak — R63 (karar bekliyor)
+Durum: karar verildi (2026-12-07) — C seçildi: rehber docs/CUSTOMIZATION.md'de; B (host-Vite modu) yapılmadı, istenirse ileride opt-in eklenebilir.
 
 # Laravel Vite plugin entegrasyonu — tasarım notu (2026-12-06)
 
