@@ -237,6 +237,17 @@ When the model uses `SoftDeletes` and the definition has `"soft_delete": true` (
 
 *Import CSV* reads a file whose header names the columns by field name or label (an exported file works). A row with the key of an existing record updates it, others are added; every row is validated with the field rules first, and one invalid row means nothing is written. File, image, media, password, rich text and translatable fields and to-many relations are not imported. `tardis.bread.import`, `import_limit` and `import_max_kb` control it.
 
+## Auth settings
+
+The `auth.*` panel settings control sign-in and passwords:
+
+| Key | What it does |
+| --- | --- |
+| `auth.redirect-after-login` | Where to go after a successful sign-in. Only a same-site relative path is accepted (starts with a single `/`, no `//`, no backslash, no scheme, no control characters or whitespace); anything else falls back to the dashboard. |
+| `auth.redirect-after-logout` | Where to go after signing out. Same path rule; anything else falls back to the login page. |
+| `auth.password-min-length` | Minimum password length for new passwords (users, profile, reset). It is clamped to 8–128, so it can never go below the default floor of 8. |
+| `auth.two-factor` | When on, every panel user must set up two-factor authentication before using the panel. It never turns two-factor authentication off, and it does nothing when two-factor authentication is disabled in configuration (`tardis.two_factor.enabled`). |
+
 ## Who sees what
 
 - `scope`: a model scope applied to the list, search, relation pickers and every record lookup, so a record outside it cannot be opened by URL either (`"scope": "published"`).
@@ -267,4 +278,4 @@ The panel reads these keys from the Settings screen. The `admin.*` (except `ui-c
 | `media.disk` | Filesystem disk used for the media library. | Honoured only when the disk is defined in `config('filesystems.disks')`; otherwise config (`tardis.media.disk`). |
 | `media.path` | Base folder for the media library on the disk. | `/` or empty falls back to config (`tardis.media.path`). Values containing `..`, backslashes, or absolute paths are ignored (config is used). |
 
-The `auth.*` settings keys are stored but not wired into the authentication flow yet.
+The `auth.*` keys are described under [Auth settings](#auth-settings); like the admin and media keys they only take effect once changed from the shipped preset.

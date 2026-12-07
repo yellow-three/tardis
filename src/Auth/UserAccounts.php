@@ -60,7 +60,8 @@ final class UserAccounts
         }
 
         if ($this->column('password') !== null) {
-            $rule = [$passwordRequired ? 'required' : 'nullable', 'string', 'min:8', 'confirmed'];
+            $min = app(AuthSettings::class)->passwordMinLength();
+            $rule = [$passwordRequired ? 'required' : 'nullable', 'string', "min:{$min}", 'confirmed'];
             $rules[$prefix.'password'] = $rule;
         }
 

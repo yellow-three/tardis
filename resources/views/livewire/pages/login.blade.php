@@ -64,14 +64,14 @@ new #[Title('tardis::auth.login')] #[Layout('tardis::layouts.auth')] class exten
                 // different guard altogether.
                 $guard = $plugin?->guard() ?? config('auth.defaults.guard');
                 auth()->guard($guard)->logout();
-                session()->put('tardis.two_factor', ['id' => $user->getKey(), 'remember' => $this->remember, 'guard' => $guard, 'redirect' => $plugin?->redirectTo() ?? route('tardis.dashboard')]);
+                session()->put('tardis.two_factor', ['id' => $user->getKey(), 'remember' => $this->remember, 'guard' => $guard, 'redirect' => $plugin?->redirectTo() ?? app(\Tardis\Auth\AuthSettings::class)->redirectAfterLogin()]);
                 $this->redirect(route('tardis.two-factor'));
 
                 return;
             }
 
             app(\Tardis\Bread\ActivityLogger::class)->audit('tardis.auth', 'signed_in');
-            $this->redirect($plugin !== null ? $plugin->redirectTo() : route('tardis.dashboard'));
+            $this->redirect($plugin?->redirectTo() ?? app(\Tardis\Auth\AuthSettings::class)->redirectAfterLogin());
 
             return;
         }

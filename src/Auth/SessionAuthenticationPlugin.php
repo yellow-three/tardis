@@ -38,7 +38,7 @@ class SessionAuthenticationPlugin implements AuthenticationPluginContract
 
     public function redirectTo(): string
     {
-        return route('tardis.dashboard');
+        return app(AuthSettings::class)->redirectAfterLogin();
     }
 
     public function handleRequest(Request $request, \Closure $next): mixed

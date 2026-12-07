@@ -5,6 +5,10 @@
         <div class="alert alert-success mb-4" role="status"><span>{{ session('message') }}</span></div>
     @endif
 
+    @if (session('warning'))
+        <div class="alert alert-warning mb-4" role="status"><span>{{ session('warning') }}</span></div>
+    @endif
+
     @php
         $accounts = app(\Tardis\Auth\UserAccounts::class);
     @endphp
