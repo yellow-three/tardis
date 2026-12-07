@@ -147,7 +147,14 @@ foreach (menu('main') as $item) {
 setting('admin.title', 'My site'); // a panel setting by "group.key"
 ```
 
-`tardis_menu()` and `tardis_setting()` always exist. The short `menu()` and `setting()` names are added only when your application has no function of that name already.
+Image fields store a path; turn it into a URL (and named thumbnails) with:
+
+```blade
+<img src="{{ image($post->image, '/images/fallback.png') }}" alt="">
+<img src="{{ thumbnail($post->image, 'small') }}" alt="">
+```
+
+`tardis_menu()`, `tardis_setting()`, `tardis_image()` and `tardis_thumbnail()` always exist. The short `menu()`, `setting()`, `image()` and `thumbnail()` names are added only when your application has no function of that name already.
 
 ## Moving from Voyager
 

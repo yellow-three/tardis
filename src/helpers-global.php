@@ -24,3 +24,17 @@ if (! function_exists('menu')) {
         return tardis_menu($name);
     }
 }
+
+if (! function_exists('image')) {
+    function image(mixed $path, ?string $default = null, ?string $disk = null): ?string
+    {
+        return tardis_image($path, $default, $disk);
+    }
+}
+
+if (! function_exists('thumbnail')) {
+    function thumbnail(mixed $path, string $name, ?string $default = null, ?string $disk = null): ?string
+    {
+        return tardis_thumbnail($path, $name, $default, $disk);
+    }
+}
