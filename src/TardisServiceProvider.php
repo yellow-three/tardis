@@ -14,6 +14,7 @@ use Tardis\Assets\AssetManager;
 use Tardis\Auth\RoleAuthorizationPlugin;
 use Tardis\Auth\SessionAuthenticationPlugin;
 use Tardis\Bread\ActionManager;
+use Tardis\Bread\FieldOptions;
 use Tardis\Bread\Legacy\LegacyConfigReader;
 use Tardis\Bread\Sources\JsonBreadSource;
 use Tardis\Commands\ActivityPruneCommand;
@@ -90,6 +91,7 @@ class TardisServiceProvider extends ServiceProvider
         $this->app->singleton(WidgetManager::class);
         $this->app->singleton(SettingsManager::class);
         $this->app->singleton(FormfieldManager::class);
+        $this->app->scoped(FieldOptions::class);
         $this->app->singleton(ActionManager::class);
         $this->app->singleton(MediaManager::class);
 
