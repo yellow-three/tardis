@@ -335,6 +335,8 @@ PHP's `upload_max_filesize` and `post_max_size` must allow the size too.
 
 Image uploads get a thumbnail for the media grid, fitted inside `tardis.media.thumbnail_size` (300×300 by default) at `tardis.media.thumbnail_quality`. Thumbnails are stored under `.tardis-thumbnails/` on the media disk, outside the browsable folder, and are removed with their file. This needs PHP's GD extension; without it the grid shows the original images.
 
+The media edit screen has an interactive crop tool for raster images (everything GD reads except GIF, whose animation GD would drop). Drag a selection, move it, resize it from a corner and pick a free, 1:1, 4:3 or 16:9 ratio; the box is sent in the image's natural pixels and checked against the real file before anything is written. **Save as new file** needs `upload media` and writes a `-cropped` copy next to the original with its own thumbnail and copied alt text, caption and description. **Replace original** needs `rename media` (the page) plus `delete media` (it destroys the old pixels), overwrites the file, regenerates the thumbnail and refreshes the preview.
+
 ## Testing
 
 The package includes feature tests for the core admin flows and BREAD behavior.

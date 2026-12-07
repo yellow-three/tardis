@@ -642,17 +642,30 @@ class MediaManager
 
     protected function getUniqueFileName(UploadedFile $file, string $path): string
     {
-        $name = $file->getClientOriginalName();
+        return $this->uniqueName($file->getClientOriginalName(), $path);
+    }
+
+    /**
+     * The first free name in $path, following the upload convention: an
+     * existing photo.jpg becomes photo_1.jpg, then photo_2.jpg, and so on.
+     * Crop copies and uploads share it so the folder has one naming rule.
+     */
+    public function uniqueName(string $name, string $path = ''): string
+    {
         $storage = Storage::disk($this->disk);
+        $path = $path === '' ? '' : rtrim($path, '/').'/';
+
+        $info = pathinfo($name);
+        $extension = isset($info['extension']) ? '.'.$info['extension'] : '';
+        $base = $info['filename'];
+        $candidate = $name;
         $count = 0;
 
-        while ($storage->exists($path.$name)) {
+        while ($storage->exists($path.$candidate)) {
             $count++;
-            $pathinfo = pathinfo($file->getClientOriginalName());
-            $extension = isset($pathinfo['extension']) ? '.'.$pathinfo['extension'] : '';
-            $name = $pathinfo['filename'].'_'.$count.$extension;
+            $candidate = $base.'_'.$count.$extension;
         }
 
-        return $name;
+        return $candidate;
     }
 }
