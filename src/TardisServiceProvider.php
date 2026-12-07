@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tardis;
 
+use Illuminate\Database\Events\MigrationsEnded;
+use Illuminate\Database\Events\SchemaLoaded;
 use Illuminate\Notifications\ChannelManager;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Event;
@@ -11,8 +13,10 @@ use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\ServiceProvider;
 use Livewire\Livewire;
 use Tardis\Assets\AssetManager;
+use Tardis\Auth\PrivilegeGuard;
 use Tardis\Auth\RoleAuthorizationPlugin;
 use Tardis\Auth\SessionAuthenticationPlugin;
+use Tardis\Auth\UserAccounts;
 use Tardis\Bread\ActionManager;
 use Tardis\Bread\FieldOptions;
 use Tardis\Bread\Legacy\LegacyConfigReader;
@@ -58,6 +62,7 @@ use Tardis\State\FileStateStore;
 use Tardis\State\StateStore;
 use Tardis\Support\CommandPalette;
 use Tardis\Support\LegacyNames;
+use Tardis\Support\SchemaState;
 use Tardis\Support\UserPreferences;
 use Tardis\Theme\ThemeManager;
 use Tardis\Theme\ThemePreference;
@@ -94,6 +99,12 @@ class TardisServiceProvider extends ServiceProvider
         $this->app->scoped(FieldOptions::class);
         $this->app->singleton(ActionManager::class);
         $this->app->singleton(MediaManager::class);
+
+        // Per-request: caches the users table columns / privilege lookups so the
+        // Users page does not re-query the schema or the same role rows per row.
+        $this->app->scoped(UserAccounts::class);
+        $this->app->scoped(PrivilegeGuard::class);
+        $this->app->scoped(SchemaState::class);
 
         // Plugin registrations must outlive the registration call: the manager
         // is resolved again by every consumer (AdminMiddleware, MenuItem,
@@ -132,6 +143,9 @@ class TardisServiceProvider extends ServiceProvider
         Blade::directive('tardisScripts', function ($expression) {
             return "<?php echo app('tardis.assets')->scripts(".($expression ?: "'admin'").'); ?>';
         });
+
+        Event::listen(MigrationsEnded::class, fn () => $this->app->make(SchemaState::class)->forget());
+        Event::listen(SchemaLoaded::class, fn () => $this->app->make(SchemaState::class)->forget());
 
         // Plugins are registered in boot(): register() only binds, so nothing
         // is resolved (or read from storage) before every provider has run.

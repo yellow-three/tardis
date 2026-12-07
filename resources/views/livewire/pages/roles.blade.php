@@ -190,6 +190,7 @@ new #[Title('tardis::roles.roles')] #[Layout('tardis::layouts.admin')] class ext
             }
 
             $role->permissions()->sync($this->editRolePermissions);
+            app(PrivilegeGuard::class)->forget();
 
             $slugs = fn (array $ids) => ModelResolver::permission()::query()->whereIn('id', $ids)->orderBy('slug')->pluck('slug')->all();
             app(\Tardis\Bread\ActivityLogger::class)->audit('tardis.role', 'permissions_changed', [
@@ -228,6 +229,7 @@ new #[Title('tardis::roles.roles')] #[Layout('tardis::layouts.admin')] class ext
             $role->permissions()->detach();
             $role->users()->detach();
             $role->delete();
+            app(PrivilegeGuard::class)->forget();
             $this->deleteId = null;
             $this->showDeleteModal = false;
             $this->loadRoles();

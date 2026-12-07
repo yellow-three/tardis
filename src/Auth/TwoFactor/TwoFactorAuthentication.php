@@ -6,9 +6,9 @@ namespace Tardis\Auth\TwoFactor;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Tardis\Models\TwoFactor;
+use Tardis\Support\SchemaState;
 
 /**
  * Turning two-factor authentication on and off for a user, and checking the
@@ -20,7 +20,7 @@ final class TwoFactorAuthentication
 
     public function available(): bool
     {
-        return (bool) config('tardis.two_factor.enabled', true) && Schema::hasTable(TwoFactor::TABLE);
+        return (bool) config('tardis.two_factor.enabled', true) && app(SchemaState::class)->hasTable(TwoFactor::TABLE);
     }
 
     public function enabledFor(Model $user): bool
@@ -143,7 +143,7 @@ final class TwoFactorAuthentication
 
     private function record(Model $user): ?TwoFactor
     {
-        if (! Schema::hasTable(TwoFactor::TABLE)) {
+        if (! app(SchemaState::class)->hasTable(TwoFactor::TABLE)) {
             return null;
         }
 

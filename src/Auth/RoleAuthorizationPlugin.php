@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Tardis\Auth;
 
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 use Tardis\Contracts\Plugins\AuthorizationPlugin;
 use Tardis\Support\ModelResolver;
+use Tardis\Support\SchemaState;
 
 class RoleAuthorizationPlugin implements AuthorizationPlugin
 {
@@ -168,9 +168,11 @@ class RoleAuthorizationPlugin implements AuthorizationPlugin
      */
     protected function permissionTablesExist(): bool
     {
-        return $this->tablesExist ??= Schema::hasTable('tardis_permissions')
-            && Schema::hasTable('tardis_roles')
-            && Schema::hasTable('tardis_role_user')
-            && Schema::hasTable('tardis_permission_role');
+        $schema = app(SchemaState::class);
+
+        return $this->tablesExist ??= $schema->hasTable('tardis_permissions')
+            && $schema->hasTable('tardis_roles')
+            && $schema->hasTable('tardis_role_user')
+            && $schema->hasTable('tardis_permission_role');
     }
 }

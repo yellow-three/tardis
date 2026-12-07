@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tardis\Listeners;
 
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Schema;
 use Tardis\Bread\ActivityLogger;
 use Tardis\Bread\BreadManager;
 use Tardis\Events\BreadRecordCreated;
@@ -13,6 +12,7 @@ use Tardis\Events\BreadRecordDeleted;
 use Tardis\Events\BreadRecordRestored;
 use Tardis\Events\BreadRecordUpdated;
 use Tardis\Models\ActivityLog;
+use Tardis\Support\SchemaState;
 
 /**
  * Writes record events to the activity log (tardis.activity_log.*).
@@ -48,7 +48,7 @@ class LogBreadActivity
         }
 
         try {
-            if (! Schema::hasTable(ActivityLog::TABLE)) {
+            if (! app(SchemaState::class)->hasTable(ActivityLog::TABLE)) {
                 return;
             }
 
