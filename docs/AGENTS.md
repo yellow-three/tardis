@@ -42,6 +42,7 @@ Uzun ömürlü işlerin haritası. Madde çözülünce **silinmez**; durum ve co
 - İki tablo: `### Tamamlandı` ve `### Açık`. Çözülen madde Tamamlandı'ya taşınır.
 - Sütunlar: `ID | Öncelik | İş | Durum | Commit | Yönlendirme`
 - Durum dili: `✅ Çözüldü` · `🔄 Devam ediyor` · `⏸️ Karar bekleniyor` · `⏳ Açık` · `⏸️ Ertelenmiş`
+- Satırın ilk hücresi durum rengiyle başlar: 🟢 bitti · 🟡 devam ediyor / karar bekliyor · ⚪ açık. Durumu değiştirdiğinde rengi de değiştir.
 - `## Current State` başlığındaki "Son güncelleme: `<tarih>`" satırını her dokunduğunda güncelle.
 - **Yönlendirme sütunu** aktif bulguya işaret eder (`docs/notes.md` → B7). Roadmap özeti tutar, detayı notes taşır.
 
