@@ -105,3 +105,21 @@ test('missing admin title falls back on the login page', function () {
     expect($html)->toContain(' - '.__('tardis::shell.brand.name').'</title>')
         ->and($html)->toContain(__('tardis::shell.brand.admin').'</h1>');
 })->skip(onDatabaseState(), 'reads and writes the state file itself');
+
+test('preset values keep the built-in name and icon size', function () {
+    // Nothing saved: the shipped preset is served, and must not change the panel.
+    $html = $this->get(route('tardis.dashboard'))->assertOk()->getContent();
+
+    expect($html)->toContain(__('tardis::shell.brand.panel'))
+        ->toContain('w-5 h-5 shrink-0')
+        ->not->toContain('calc(var(--spacing)');
+});
+
+test('a value changed from the preset is used', function () {
+    app(SettingsManager::class)->set('admin.sidebar-title', 'Acme Console');
+    app(SettingsManager::class)->set('admin.icon-size', 5);
+
+    $html = $this->get(route('tardis.dashboard'))->assertOk()->getContent();
+
+    expect($html)->toContain('Acme Console')->not->toContain('calc(var(--spacing)');
+});

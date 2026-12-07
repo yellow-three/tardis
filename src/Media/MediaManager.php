@@ -33,17 +33,9 @@ class MediaManager
 
     private ?bool $thumbnailColumn = null;
 
-    /**
-     * @param  MediaSettings|array<string, mixed>|null  $mediaSettings
-     */
-    public function __construct(MediaSettings|array|null $mediaSettings = null)
+    public function __construct()
     {
-        if (is_array($mediaSettings)) {
-            // Legacy constructor argument (ignored): disk and path come from settings/config.
-            $mediaSettings = null;
-        }
-
-        $this->mediaSettings = $mediaSettings ?? app(MediaSettings::class);
+        $this->mediaSettings = app(MediaSettings::class);
         $this->disk = $this->mediaSettings->disk();
         $this->basePath = $this->mediaSettings->path();
     }

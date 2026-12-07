@@ -3,11 +3,12 @@
     $pluginManager = app(\Tardis\Plugins\PluginManager::class);
     $menuManager->collectFromPlugins($pluginManager);
     $items = $menuManager->tree();
-    $sidebarTitle = filled($v = app(\Tardis\Settings\SettingsManager::class)->get('admin.sidebar-title')) ? $v : null;
-    $sidebarDescription = filled($v = app(\Tardis\Settings\SettingsManager::class)->get('admin.sidebar-description')) ? $v : null;
-    $iconStepRaw = app(\Tardis\Settings\SettingsManager::class)->get('admin.icon-size');
+    $panelSettings = app(\Tardis\Settings\SettingsManager::class);
+    $sidebarTitle = $panelSettings->customized('admin.sidebar-title');
+    $sidebarDescription = $panelSettings->customized('admin.sidebar-description');
+    $iconStepRaw = $panelSettings->customized('admin.icon-size');
     $menuIconStyle = null;
-    if (is_numeric($iconStepRaw) && filled($iconStepRaw)) {
+    if (is_numeric($iconStepRaw)) {
         $iconStep = max(4, min(8, (int) $iconStepRaw));
         $menuIconStyle = 'width: calc(var(--spacing) * '.$iconStep.'); height: calc(var(--spacing) * '.$iconStep.')';
     }

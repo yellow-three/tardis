@@ -124,11 +124,7 @@ class ThemePreference
 
     protected function legacyDarkMode(): ?string
     {
-        if (! $this->hasSetting('admin.dark-mode')) {
-            return null;
-        }
-
-        $value = $this->rawSetting('admin.dark-mode');
+        $value = $this->customizedSetting('admin.dark-mode');
 
         if ($value === true || $value === 1 || $value === '1') {
             return 'dark';
@@ -143,7 +139,7 @@ class ThemePreference
 
     protected function legacyTheme(): ?string
     {
-        $value = $this->rawSetting('admin.theme');
+        $value = $this->customizedSetting('admin.theme');
 
         return is_string($value) && $value !== '' ? $value : null;
     }
@@ -157,12 +153,10 @@ class ThemePreference
         }
     }
 
-    protected function rawSetting(string $key): mixed
+    protected function customizedSetting(string $key): mixed
     {
         try {
-            $setting = $this->settings->all()->first(fn ($setting) => $setting->getFullKey() === $key);
-
-            return $setting?->value;
+            return $this->settings->customized($key);
         } catch (\Throwable) {
             return null;
         }

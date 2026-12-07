@@ -19,7 +19,7 @@ function mediaSettings(array $values = [], array $config = []): MediaSettings
     ], $config));
 
     $settings = Mockery::mock(SettingsManager::class);
-    $settings->shouldReceive('get')->andReturnUsing(function (string $key) use ($values) {
+    $settings->shouldReceive('customized')->andReturnUsing(function (string $key) use ($values) {
         return array_key_exists($key, $values) ? $values[$key] : null;
     });
 
@@ -90,4 +90,18 @@ test('a normal media path is accepted', function () {
     ]);
 
     expect($media->path())->toBe('uploads/library');
+});
+
+test('the shipped preset values keep the config limits, disk and path', function () {
+    config()->set('tardis.media.allowed_mimes', ['jpg', 'png', 'zip']);
+    config()->set('tardis.media.disk', 'media-disk');
+    config()->set('filesystems.disks.media-disk', ['driver' => 'local', 'root' => sys_get_temp_dir()]);
+
+    // A real manager with nothing saved serves the preset (public disk, svg
+    // in the list, no zip): none of it may narrow or move the library.
+    $media = new MediaSettings(app(SettingsManager::class));
+
+    expect($media->allowedExtensions())->toBe(['jpg', 'png', 'zip'])
+        ->and($media->disk())->toBe('media-disk')
+        ->and($media->path())->toBe(trim((string) config('tardis.media.path', 'media'), '/'));
 });

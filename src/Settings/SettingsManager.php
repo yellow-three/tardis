@@ -52,6 +52,43 @@ class SettingsManager
         return $this->findByKey($key)->value ?? $default;
     }
 
+    /**
+     * The value only when an admin changed it from the shipped preset, else
+     * null. The preset is served while nothing is saved, and saving the
+     * Settings screen copies it, so a preset value says nothing about what
+     * the host wants: panel features read through this keep today's
+     * behaviour (translations, config) until the value is really changed.
+     */
+    public function customized(string $key): mixed
+    {
+        $value = $this->get($key);
+
+        if ($value === null || $value === '' || $value === []) {
+            return null;
+        }
+
+        $presets = self::presetValues();
+
+        return array_key_exists($key, $presets) && $presets[$key] == $value ? null : $value;
+    }
+
+    /** @var array<string, mixed>|null */
+    protected static ?array $presetValues = null;
+
+    /** @return array<string, mixed> */
+    protected static function presetValues(): array
+    {
+        if (self::$presetValues === null) {
+            self::$presetValues = [];
+
+            foreach (array_filter(JsonFile::read(self::presetPath()), 'is_array') as $item) {
+                self::$presetValues[self::fullKey($item)] = $item['value'] ?? null;
+            }
+        }
+
+        return self::$presetValues;
+    }
+
     public function set(string $key, mixed $value, bool $save = true): void
     {
         if (! $save) {

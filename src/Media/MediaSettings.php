@@ -118,7 +118,7 @@ class MediaSettings
     protected function get(string $key): mixed
     {
         try {
-            return $this->settings->get('media.'.$key);
+            return $this->settings->customized('media.'.$key);
         } catch (\Throwable) {
             return null;
         }

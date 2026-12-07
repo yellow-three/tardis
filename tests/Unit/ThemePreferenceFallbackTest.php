@@ -13,7 +13,7 @@ function themePreferenceWithSettings(array $items): ThemePreference
 {
     $settings = Mockery::mock(SettingsManager::class);
     $settings->shouldReceive('all')->andReturn(collect(array_map(fn (array $item) => new Setting($item), $items)));
-    $settings->shouldReceive('get')->andReturnUsing(function (string $key) use ($items) {
+    $lookup = function (string $key) use ($items) {
         foreach ($items as $item) {
             $full = ! empty($item['group']) ? $item['group'].'.'.($item['key'] ?? '') : (string) ($item['key'] ?? '');
             if ($full === $key) {
@@ -22,7 +22,9 @@ function themePreferenceWithSettings(array $items): ThemePreference
         }
 
         return null;
-    });
+    };
+    $settings->shouldReceive('get')->andReturnUsing($lookup);
+    $settings->shouldReceive('customized')->andReturnUsing($lookup);
 
     $themes = Mockery::mock(ThemeManager::class);
     $themes->shouldReceive('find')->andReturnUsing(function (string $name) {

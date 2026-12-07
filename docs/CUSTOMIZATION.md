@@ -247,14 +247,14 @@ When the model uses `SoftDeletes` and the definition has `"soft_delete": true` (
 
 ## Panel settings
 
-The panel reads these keys from the Settings screen (`app(\Tardis\Settings\SettingsManager::class)->get(...)`). A missing or blank value keeps the behaviour the panel had before the setting existed.
+The panel reads these keys from the Settings screen. The `admin.*` (except `ui-components`) and `media.*` keys only take effect once an admin changes them from the shipped preset value (`SettingsManager::customized()`): the preset is served while nothing is saved and saving the screen copies it, so a preset, missing or blank value keeps the behaviour the panel had before the setting existed (translated names, the 1.25rem icons, `config/tardis.php` for media).
 
 | Key | Changes | Limits / notes |
 | --- | --- | --- |
 | `admin.title` | The panel name: the `<title>` suffix on admin and sign-in pages, the default header title, and the sign-in heading. | Blank falls back to the built-in translation (`tardis::shell.brand.name` / `tardis::shell.brand.admin`). |
 | `admin.sidebar-title` | The first line of the sidebar brand. | Blank falls back to `tardis::shell.brand.name`. |
 | `admin.sidebar-description` | The second line of the sidebar brand. | Blank falls back to `tardis::shell.brand.panel`. |
-| `admin.icon-size` | Size of the sidebar menu icons (Tailwind spacing step). | Clamped to 4–8. Missing/blank keeps the current icon size. |
+| `admin.icon-size` | Size of the sidebar menu icons (Tailwind spacing step). | 4 = 1rem … 8 = 2rem, clamped to 4–8. The preset 5 is the built-in 1.25rem. |
 | `admin.ui-components` | Shows or hides the UI components reference page in the menu. | `hide` hides it; any other value shows it. |
 | `admin.dark-mode` | Legacy fallback for the default colour mode. | Used only when `appearance.mode` is missing: `true` → `dark`, `false` → `light`. |
 | `admin.theme` | Legacy fallback for the default dark theme. | Used only when `appearance.theme_dark` is missing, and only when it names a valid theme for the dark slot; otherwise ignored. |

@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 @php($tardisTheme = app(\Tardis\Theme\ThemePreference::class)->resolve(auth()->id()))
-@php($adminTitleSetting = filled($t = app(\Tardis\Settings\SettingsManager::class)->get('admin.title')) ? $t : null)
+@php($adminTitleSetting = app(\Tardis\Settings\SettingsManager::class)->customized('admin.title'))
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ \Tardis\Support\Locales::direction() }}" data-theme="{{ $tardisTheme['mode'] === 'light' ? $tardisTheme['light'] : $tardisTheme['dark'] }}">
 <head>
     <meta charset="utf-8">
