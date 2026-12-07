@@ -50,12 +50,7 @@ class ImageProcessor
             [$x, $y, $cutW, $cutH, $dstW, $dstH] = $this->geometry($srcW, $srcH, $width, $height, $crop);
 
             $target = imagecreatetruecolor($dstW, $dstH);
-
-            if (in_array($mimeType, ['image/png', 'image/webp', 'image/gif'], true)) {
-                imagealphablending($target, false);
-                imagesavealpha($target, true);
-                imagefill($target, 0, 0, imagecolorallocatealpha($target, 0, 0, 0, 127));
-            }
+            $this->preserveAlpha($target, $mimeType);
 
             imagecopyresampled($target, $source, 0, 0, $x, $y, $dstW, $dstH, $cutW, $cutH);
 
@@ -67,6 +62,65 @@ class ImageProcessor
         } finally {
             imagedestroy($source);
         }
+    }
+
+    /**
+     * Cut the box $x, $y, $width x $height out of the image at its natural
+     * size. GIF is refused on purpose: GD keeps only the first frame, so an
+     * animated image would silently lose its animation.
+     *
+     * @return string|null the encoded image, or null when it could not be processed
+     */
+    public function crop(string $contents, string $mimeType, int $x, int $y, int $width, int $height, int $quality = 90): ?string
+    {
+        if (! $this->supports($mimeType) || $mimeType === 'image/gif'
+            || $x < 0 || $y < 0 || $width < 1 || $height < 1) {
+            return null;
+        }
+
+        $source = @imagecreatefromstring($contents);
+
+        if ($source === false) {
+            return null;
+        }
+
+        try {
+            $srcW = imagesx($source);
+            $srcH = imagesy($source);
+
+            if ($x + $width > $srcW || $y + $height > $srcH) {
+                return null;
+            }
+
+            $target = imagecreatetruecolor($width, $height);
+            $this->preserveAlpha($target, $mimeType);
+
+            imagecopyresampled($target, $source, 0, 0, $x, $y, $width, $height, $width, $height);
+
+            try {
+                return $this->encode($target, $mimeType, $quality);
+            } finally {
+                imagedestroy($target);
+            }
+        } finally {
+            imagedestroy($source);
+        }
+    }
+
+    /**
+     * The image's real width and height, as GD reads them from the bytes.
+     *
+     * @return array{0: int, 1: int}|null width and height, or null when GD cannot read it
+     */
+    public function dimensions(string $contents): ?array
+    {
+        if (! $this->available()) {
+            return null;
+        }
+
+        $info = @getimagesizefromstring($contents);
+
+        return is_array($info) ? [(int) $info[0], (int) $info[1]] : null;
     }
 
     /**
@@ -90,6 +144,19 @@ class ImageProcessor
         $scale = min(1, $width !== null ? $width / $srcW : 1, $height !== null ? $height / $srcH : 1);
 
         return [0, 0, $srcW, $srcH, max(1, (int) round($srcW * $scale)), max(1, (int) round($srcH * $scale))];
+    }
+
+    /**
+     * Give a fresh truecolor canvas a transparent background for the formats
+     * that can carry one, so a crop or resize keeps PNG/WebP transparency.
+     */
+    private function preserveAlpha(\GdImage $image, string $mimeType): void
+    {
+        if (in_array($mimeType, ['image/png', 'image/webp', 'image/gif'], true)) {
+            imagealphablending($image, false);
+            imagesavealpha($image, true);
+            imagefill($image, 0, 0, imagecolorallocatealpha($image, 0, 0, 0, 127));
+        }
     }
 
     private function encode(\GdImage $image, string $mimeType, int $quality): ?string
