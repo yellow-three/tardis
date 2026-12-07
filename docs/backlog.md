@@ -369,6 +369,7 @@ Ayrıntı ve kanıtlar: `docs/plans/2026-12-01-voyager-parity-audit.md`.
 - Herkese açık demo kurulumu (R42 örnek içeriğiyle).
 - BREAD olayları için giden webhook'lar.
 - Kayıtlar için zamanlanmış yayın (`publish_at`) aksiyonu.
+- [`laravel/rust`](https://github.com/laravel/rust) desteği (2026-12-07 isteği, karar: **bekle**). Laravel'in Rust portu; PHP, Blade ve Livewire yok, arayüz Inertia + React/Vue. TARDIS oraya paket olarak eklenemez, ancak ayrı bir Rust portuyla (yeniden yazım) olur. 2026-10'da açıldı, API'si oturunca 2.0 sonrası için yeniden değerlendirilecek. Ara çözüm: aynı veritabanına bağlı ayrı bir Laravel uygulamasında TARDIS.
 
 ### Kapsam dışı
 
