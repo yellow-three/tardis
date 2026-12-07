@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const source = resolve(root, 'node_modules/leaflet/dist');
-const target = resolve(root, 'resources/compiled/vendor/leaflet');
+const target = resolve(root, 'resources/compiled/leaflet');
 
 rmSync(target, { recursive: true, force: true });
 mkdirSync(target, { recursive: true });

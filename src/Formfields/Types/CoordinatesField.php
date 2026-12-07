@@ -119,7 +119,7 @@ class CoordinatesField extends Formfield
 
     private static function leafletPath(string $file): string
     {
-        return dirname(__DIR__, 3).'/resources/compiled/vendor/leaflet/'.$file;
+        return dirname(__DIR__, 3).'/resources/compiled/leaflet/'.$file;
     }
 
     /**

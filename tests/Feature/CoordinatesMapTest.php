@@ -7,7 +7,9 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Schema;
 use Tardis\Assets\AssetHashes;
+use Tardis\Assets\AssetManager;
 use Tardis\Bread\Sources\JsonBreadSource;
+use Tardis\Formfields\FormfieldManager;
 use Tardis\Formfields\Types\CoordinatesField;
 
 class CoordinatesMapPagePlace extends Model
@@ -15,6 +17,14 @@ class CoordinatesMapPagePlace extends Model
     protected $table = 'coordinates_map_page_places';
 
     protected $guarded = [];
+}
+
+class CoordinatesMapBrokenField extends CoordinatesField
+{
+    public function __construct(string $name, string|array|null $label = null)
+    {
+        throw new RuntimeException('needs a real field');
+    }
 }
 
 beforeEach(function () {
@@ -73,9 +83,9 @@ test('a configured tile url adds a map with its data and the leaflet assets', fu
 
     expect($assets)->toHaveCount(2)
         ->and($assets[0]->type)->toBe('css')
-        ->and($assets[0]->file)->toEndWith('/resources/compiled/vendor/leaflet/leaflet.css')
+        ->and($assets[0]->file)->toEndWith('/resources/compiled/leaflet/leaflet.css')
         ->and($assets[1]->type)->toBe('js')
-        ->and($assets[1]->file)->toEndWith('/resources/compiled/vendor/leaflet/leaflet.js');
+        ->and($assets[1]->file)->toEndWith('/resources/compiled/leaflet/leaflet.js');
 });
 
 test('a field can opt out of the map with the map option', function () {
@@ -130,6 +140,20 @@ test('the leaflet hashes resolve in a request where no form was rendered', funct
     expect($jsResponse->getContent())->toContain('circleMarker');
 
     $this->get('/admin/_assets/'.str_repeat('a', 16).'.css')->assertNotFound();
+});
+
+test('a formfield type that cannot be built does not break the core asset route', function () {
+    config()->set('tardis.maps.tiles', 'https://tiles.example.test/{z}/{x}/{y}.png');
+
+    app(FormfieldManager::class)->registerType('coordinates_map_broken', CoordinatesMapBrokenField::class);
+
+    $core = app(AssetManager::class)->coreAssets()[0];
+    [$css] = (new CoordinatesField('location'))->assets();
+
+    $this->withoutMiddleware();
+
+    $this->get('/admin/_assets/'.$core->hash().'.css')->assertOk();
+    $this->get('/admin/_assets/'.$css->hash().'.css')->assertOk();
 });
 
 test('the create page writes the leaflet stylesheet and script for its map', function () {

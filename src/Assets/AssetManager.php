@@ -277,7 +277,17 @@ class AssetManager
         $assets = [];
 
         foreach (array_keys($manager->types()) as $type) {
-            foreach ($manager->make((string) $type, '__tardis_asset_probe')->assets() as $asset) {
+            // A plugin type that cannot be built without a real field must not
+            // take the core stylesheet and script down with it.
+            try {
+                $declared = $manager->make((string) $type, '__tardis_asset_probe')->assets();
+            } catch (\Throwable $e) {
+                report($e);
+
+                continue;
+            }
+
+            foreach ($declared as $asset) {
                 if ($asset->file !== null) {
                     $assets[] = $asset;
                 }
