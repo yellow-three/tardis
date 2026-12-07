@@ -73,15 +73,17 @@ Geri alınamayan işlemlerin rollback ve yedek bilgisi.
 
 ## Sert kapılar
 
-Bunlar karar bekleyen yönlerdir; karar verilmeden **tarafında hiçbir iş yapma**:
+Bugün hâlâ bağlayıcı olan kural; karar verilmeden **tarafında hiçbir iş yapma**:
 
-- **B7 / R11 — BREAD tanım kaynağı yönü.** Kod JSON'da, plan `config/bread/*.php` istiyor. Yön seçilmeden `config/bread/`'e yeni tanım yazan, JSON'u config'e taşıyan veya `ConfigBreadSource`'ı okuyan bir yol ekleyen iş yapma. → `docs/notes.md` → B7
-- **B1 — `FieldType` enum yönü.** Enum kaldırılacak mı, tanıma yolu mu genişleyecek karar bekliyor; iki yön de BC etkisi taşıyor. → `docs/notes.md` → B1
-- **B8 / R10(a) — `ThemePlugin::getStyles()`.** Host plugin'leri bu metodu uyguluyor; kaldırmak BC kırılması. Seçenekler notes'ta. `getStyles()` giderse `AssetManager`'ın inline `<style>` üretimi de birlikte gitmeli. → `docs/notes.md` → B8
-- **B5 — fail-open authorization.** Kasıtlı; `MenuItem::isVisible()` ile aynı davranış. Değiştirirsen Menü ile tutarsızlaşır. Test yazarak bu davranışı **onaylamaya** çalışma — karar B5'e ait. → `docs/notes.md` → B5
-- **R12, R11'e bağlı.** BREAD tanımları JSON'dan config'e taşınırsa R12'nin kalan işleri yeni kayda göre yazılmalı.
+- **B5 — fail-open authorization.** Kasıtlı; `MenuItem::isVisible()` ile aynı davranış. Değiştirirsen Menü ile tutarsızlaşır. Test yazarak bu davranışı **onaylamaya** çalışma — karar B5'e ait. → `docs/notes.md` → *Kabul edilen kısıt*
 
-Bir kısıtı "daha temiz görünüyor" diye sessizce ihlal etme; önce ilgili maddeye çözüm yaz.
+Kararı verilmiş eski kapılar; yön sormana gerek yok:
+
+- **B7 / R11 — BREAD tanım kaynağı.** Karar (2026-10-03): JSON tek kaynak, `config/bread` yalnızca salt okunur legacy içe aktarma. → `docs/backlog.md` → *Voyager parity planı (2026-10-03)* → *Alınan kararlar*; güncel kural `docs/constraints.md` → *BREAD — Çalışma zamanı kaynağı JSON*.
+- **B1 — `FieldType` enum.** Karar: enum kalktı; alan tipleri `FormfieldManager` kayıt defterinden doğrulanır. → aynı *Alınan kararlar* tablosu; uygulama R21 (Faz 0); güncel kural `docs/constraints.md` → *BREAD — alan tipleri…*.
+- **B8 / R10(a) — `ThemePlugin::getStyles()`.** Karar: metot kaldırıldı (`d278366`, Faz 0); plugin temasını son haliyle `themes()` ile verir (R56). → `docs/backlog.md` → *Tema, CSS/JS ve Vite: hedef yapı (2026-11-17)*; güncel kural `docs/constraints.md` → *Tema sistemi*.
+
+R12 de R68 denetimiyle (2026-12-01) kapandı; R11'e bağlı ek bir kapı kalmadı. Bir kısıtı "daha temiz görünüyor" diye sessizce ihlal etme; önce ilgili maddeye çözüm yaz.
 
 ---
 
@@ -132,22 +134,48 @@ Kod eklediğinde/taşıdığında **etkilenen referansları güncelle**. Bir bul
 
 ```
 src/
-  Auth/          RoleAuthorizationPlugin — Tardis'in kendi Permission/Role yetkileri
-                 BreadAuthorization — plugin yokken fail-open yol (kasıtlı, B5)
-  Bread/         BREAD tanım modeli ve kaynaklar (JSON + PHP config)
-  Commands/      artisan komutları
-  Contracts/     Plugin arayüzleri (ThemePlugin, AuthorizationPlugin, …)
-  Formfields/    Alan tipleri (19 tip)
-  Manager/       AssetManager, FormfieldManager, PluginManager, …
-  Models/        Permission, Role, Media, ActivityLog
+  TardisManager.php / TardisServiceProvider.php — kök sınıf ve tek servis sağlayıcı
+  Assets/        AssetManager — hash'li varlık sunumu
+  Auth/          oturum/rol plugin'leri; BreadAuthorization (fail-open, B5)
+  Bread/         BREAD tanım modeli, JSON kaynağı, rotalar, BreadQuery/BreadSaver
+  Commands/      artisan komutları (tardis:*)
+  Contracts/     plugin arayüzleri (ThemePlugin, AuthorizationPlugin, …)
+  Dashboard/     widget'lar ve pano düzeni
+  Database/      migration/model üreticileri (MigrationWriter, ModelGenerator), seeder'lar
+  Demo/          tardis:install --demo içeriği
+  Diagnostics/   tardis:doctor denetimleri (DoctorReport), log okuyucu
+  Events/        BREAD olayları
+  Facades/       Tardis facade
+  Formfields/    alan tipleri (30 tip) ve kayıt defteri
+  Http/          middleware, controller'lar, PanelRoutes/BreadRoutes
+  Import/        Voyager içe aktarma
+  Listeners/     Olay dinleyicileri (izin üretimi, activity log)
+  Media/         medya yöneticisi
+  Menu/          menü yöneticisi ve öğeleri
+  Models/        Permission, Role, Media, ActivityLog, PanelNotification, TwoFactor
+  Notifications/ panel bildirimleri
+  Plugins/       plugin yöneticisi
   Policies/      BasePolicy — host'un extend edip Gate'e kaydettiği yetki taban sınıfı
+  Settings/      ayar yöneticisi
+  State/         dosya/veritabanı durum sürücüsü
+  Support/       JsonFile, Locales, SafeUrl, Translation gibi yardımcılar
+  Theme/         ThemeManager, yerleşik temalar, tercih çözümü
+resources/
+  views/livewire/  Livewire sayfaları (pages/) ve alt bileşenler (components/)
+  views/…          layout, anonim bileşen, formfield ve widget view'ları
+  compiled/        paketle gelen derlenmiş app.css / app.js
 tests/
   Unit/          Saf mantık, DB yok
   Feature/       Livewire sayfaları, BREAD akışları, yetkilendirme
-  Integration/   Tema manifest gibi uçtan uca
+  Browser/       Pest browser testleri (gerçek tarayıcı)
   Fixtures/      Test verisi (JSON BREAD tanımları)
-docs/            Bu rehber + yukarıdaki dört yaşam döngüsü dosyası
+config/          Paket varsayılanları (tardis.php)
+routes/          admin.php, api.php
+lang/            en (varsayılan), tr, de, fr, es, ar
+database/        Migration'lar ve demo seeder'ları
+docs/            Bu rehber + dört yaşam döngüsü dosyası
 docs/plans/      İş planları ve tasarım notları (commit'lenir)
+docs/archive/    Tarihsel belgeler; artık izlenmiyor
 ```
 
 Host entegrasyonu **paketin içine değil, host'a** aittir: Tardis kendi tablolarını `tardis_*` ön ekiyle açar, host kendi tablosunu kendi yönetir. Ayrıntı: `docs/constraints.md` → Permissions.
