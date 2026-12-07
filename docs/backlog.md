@@ -348,7 +348,7 @@ Ayrıntı ve kanıtlar: `docs/plans/2026-12-01-voyager-parity-audit.md`.
 | R71 | P2 | **Listede alan başına kırpma** (`strip_tags` + `display_length`) | ✅ Bitti (#99): liste hücresi `ListCell` ile etiketleri kaldırıp `display_length` kadar kırpar, tam metin `title`'da kalır; okuma sayfası, dışa aktarma ve API tam değeri korur, builder'ın alan ayar çekmecesinde iki girdi | S |
 | R72 | P2 | **Alan bayrakları** `notTranslatable` / `notAsSetting` | ✅ Bitti: `Formfield::supportsTranslation()` ile metin olmayan tipler çevrilemez ilan edildi, tanımdaki `translatable` anahtarı bu tiplerde yok sayılıyor ve doctor + builder uyarıyor; `notAsSetting` gerekmedi çünkü ayarlar formfield kayıt defterini kullanmıyor (tipler `Setting::availableTypes()`'ta sabit) | S |
 | R73 | P2 | **`select` seçeneklerini model metodundan alma** (V1 `{alan}List()`) | Yalnızca sabit `options` | S |
-| R74 | P2 | **Ön yüz resim yardımcısı** `image()` / `thumbnail()` | Yalnızca `setting()` ve `menu()` | S |
+| R74 | P2 | **Ön yüz resim yardımcısı** `image()` / `thumbnail()` | ✅ Bitti: `ImageUrl` ile `tardis_image()`/`tardis_thumbnail()` (ve kısa `image()`/`thumbnail()`) eklendi; boşta varsayılan, mutlak/kök-göreli URL aynen, çoklu değer dizisinde ilk dolu metin, küçük resim yoksa orijinale düşer. | S |
 | R75 | P2 | **Medya ekranında etkileşimli kırpma** | Yalnızca tanımlı küçük resimler kırpılıyor | M |
 | R76 | P2 | **`DynamicInput`'u bağla ya da 2.0'da kaldır** | Sınıf var, kullanılmıyor | S |
 | R77 | P2 | **Koordinat alanında harita seçici** (varsayılanı dış servissiz) | İki sayı kutusu | M |
