@@ -24,6 +24,7 @@ All notable changes to this package. The format follows [Keep a Changelog](https
 
 ### Fixed
 - Settings → admin and media values were saved but not used; the panel title, sidebar brand, icon size and the media upload limits, disk and folder now follow them once changed from the shipped preset (media values can only narrow `config/tardis.php`, so the preset's `svg` is never allowed).
+- The Roles page edit button had a broken `wire:click` expression, so the edit dialog never opened and role permissions could not be changed from the panel (broken since 1.0.0); a new test checks every view's Livewire/Alpine expressions for unbalanced brackets.
 - Moving between panel pages with `wire:navigate` re-ran the core script, so the theme's system-preference listener and the toast listener piled up (a toast could show several times); the core script now runs once per full page load (R62).
 - File assets that a formfield type declares (such as the Leaflet files of a `coordinates` map) now resolve through the `tardis.assets` hash route even in a request where no field was rendered; an unknown hash still returns 404.
 - A sidebar item with children of its own still links to its own page: it is listed again as the first entry of its group. Before, the group heading had no link, so the page could only be reached by its address.
