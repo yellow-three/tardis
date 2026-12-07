@@ -5,7 +5,11 @@ declare(strict_types=1);
 namespace Tardis\Formfields;
 
 use Illuminate\Support\Collection;
+use Tardis\Support\LegacyNames;
 
+/**
+ * @deprecated Unused by Tardis and will be removed in Tardis 2.0 with no replacement.
+ */
 class DynamicInput
 {
     /** @var Collection<int, array{key: string, value: mixed, label?: string, type?: string}> */
@@ -13,6 +17,14 @@ class DynamicInput
 
     public function __construct(array $fields = [])
     {
+        @trigger_error(
+            sprintf(
+                'Tardis\Formfields\DynamicInput is deprecated and will be removed in Tardis %s with no replacement.',
+                LegacyNames::REMOVED_IN,
+            ),
+            E_USER_DEPRECATED,
+        );
+
         $this->fields = collect($fields);
     }
 
