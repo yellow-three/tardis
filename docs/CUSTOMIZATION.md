@@ -278,4 +278,4 @@ The panel reads these keys from the Settings screen. The `admin.*` (except `ui-c
 | `media.disk` | Filesystem disk used for the media library. | Honoured only when the disk is defined in `config('filesystems.disks')`; otherwise config (`tardis.media.disk`). |
 | `media.path` | Base folder for the media library on the disk. | `/` or empty falls back to config (`tardis.media.path`). Values containing `..`, backslashes, or absolute paths are ignored (config is used). |
 
-The `auth.*` settings keys are stored but not wired into the authentication flow yet.
+The `auth.*` keys are described under [Auth settings](#auth-settings); like the admin and media keys they only take effect once changed from the shipped preset.

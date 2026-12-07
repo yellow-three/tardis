@@ -67,8 +67,12 @@ final class AuthSettings
         return url($value);
     }
 
+    /**
+     * Only a value an admin changed from the shipped preset counts: the
+     * preset's "/admin/..." paths would break a panel under another prefix.
+     */
     private function value(string $key): mixed
     {
-        return $this->settings->findByKey($key)?->value;
+        return $this->settings->customized($key);
     }
 }

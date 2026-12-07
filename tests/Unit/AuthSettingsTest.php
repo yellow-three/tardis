@@ -59,3 +59,14 @@ test('password min length clamps to the safe range', function (mixed $value, int
     ['abc', 8],
     [12, 12],
 ]);
+
+test('the shipped preset paths keep the panel routes', function () {
+    // Nothing saved serves the preset ("/admin/dashboard", "/admin/login"),
+    // which must not override the real routes of a panel under any prefix.
+    $auth = app(AuthSettings::class);
+
+    expect($auth->redirectAfterLogin())->toBe(route('tardis.dashboard'))
+        ->and($auth->redirectAfterLogout())->toBe(route('tardis.login'))
+        ->and($auth->passwordMinLength())->toBe(8)
+        ->and($auth->twoFactorRequired())->toBeFalse();
+});
