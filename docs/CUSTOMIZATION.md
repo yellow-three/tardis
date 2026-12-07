@@ -7,6 +7,7 @@ Most changes need no fork: register something in a service provider of your appl
 - [Computed and related values in listings](#computed-and-related-values-in-listings)
 - [Replacing a BREAD screen](#replacing-a-bread-screen)
 - [Overriding views](#overriding-views)
+- [Styling the panel with your own Tailwind build](#styling-the-panel-with-your-own-tailwind-build)
 - [Panel routes of your own](#panel-routes-of-your-own)
 - [Signing in with another guard](#signing-in-with-another-guard)
 - [Soft deletes](#soft-deletes)
@@ -140,6 +141,44 @@ Your component receives the same `slug` (and `id`) parameters as the stock one. 
 ## Overriding views
 
 `php artisan vendor:publish --tag=tardis-views` copies the layouts, Blade components, form field views, widgets and partials to `resources/views/vendor/tardis`; a file there wins over the package's. A published layout keeps `<x-tardis::head />` and `<x-tardis::scripts />`: they hold the order the assets must load in. Livewire pages are not published (Livewire reads them from the package only); replace a BREAD screen through `components`, and add your own pages as routes.
+
+## Styling the panel with your own Tailwind build
+
+The panel ships a precompiled stylesheet (Tailwind 4 + daisyUI 5) built only from the package's own templates, so your application needs no Node build to use it. Most changes need no build either: pick a theme on Settings or edit one on the Themes screen, add one-off rules to `appearance.custom_css` (Settings → appearance), or list stylesheet URLs under `tardis.assets.css` — they are loaded after the core stylesheet on every admin page.
+
+When you [publish and override Tardis' views](#overriding-views) and use Tailwind classes the package's stylesheet does not contain, build a small extra stylesheet in your own Vite setup. Keep it a separate entry and scan only what you added:
+
+```css
+/* resources/css/tardis-extra.css */
+@import "tailwindcss" source(none);
+
+@source "../views/vendor/tardis";
+/* Only if your overrides reuse or compose the package's markup: */
+@source "../../vendor/yellow-three/tardis/resources/views";
+```
+
+Both `@source` paths are relative to this CSS file: `../views/vendor/tardis` is where the published views live, and `../../vendor/yellow-three/tardis/resources/views` is the package. Do not add `@plugin "daisyui"`: daisyUI's component classes already come from the core stylesheet, and a second daisyUI build would fight the runtime `[data-theme]` rules. Use the theme's CSS variables (`var(--color-primary)`, `var(--color-base-100)`) instead of re-declaring a theme.
+
+Load the built file through `tardis.assets.css`, or register it with `Tardis::addCss()` (also `app(\Tardis\Assets\AssetManager::class)->addCss()`). A config file is read before the application boots, so it cannot call `Vite::asset()`: either give the entry a stable public path (`'css' => ['/build/tardis-extra.css']` in `config/tardis.php`) or use a service provider for the hashed URL:
+
+```php
+use Illuminate\Support\Facades\Vite;
+use Tardis\Facades\Tardis;
+
+public function boot(): void
+{
+    Tardis::addCss(Vite::asset('resources/css/tardis-extra.css'));
+}
+```
+
+HMR covers only this extra stylesheet, and only while your own `npm run dev` is running; the core panel stylesheet is precompiled and never enters your dev server.
+
+Don't:
+- add `@plugin "daisyui"` to the extra stylesheet or load a second daisyUI build on a panel page;
+- re-declare a theme or write `[data-theme]` rules — change the theme's variables, or use `var(--color-*)` for a one-off rule;
+- scan your whole application (or drop `source(none)`), which would put a second copy of Tailwind's preflight and utilities on panel pages;
+- expect the core stylesheet to pick up classes from your views — it only scans the package;
+- call `Vite::asset()` when no build exists yet, since the missing manifest throws; use the fixed path in that environment.
 
 ## Panel routes of your own
 

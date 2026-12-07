@@ -27,6 +27,9 @@ All notable changes to this package. The format follows [Keep a Changelog](https
 - A sidebar item with children of its own still links to its own page: it is listed again as the first entry of its group. Before, the group heading had no link, so the page could only be reached by its address.
 - Children the menu builder hides no longer show in the sidebar.
 
+### Documentation
+- A guide for hosts that publish Tardis' views and need their own Tailwind classes: a separate small stylesheet built in the host's Vite setup and loaded through `tardis.assets.css`, without a second daisyUI build (R63).
+
 ## [1.0.1] - 2026-12-03
 
 ### Fixed
