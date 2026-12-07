@@ -24,20 +24,97 @@ use Tardis\Support\ModelResolver;
  */
 class PrivilegeGuard
 {
+    /** @var list<int>|null */
+    protected ?array $superAdminRoleIdsCache = null;
+
+    /** @var array<string, bool> */
+    protected array $superAdminCache = [];
+
+    /** @var array<string, list<int>> */
+    protected array $heldPermissionIdsCache = [];
+
     public function __construct(protected PluginManager $plugins) {}
+
+    /**
+     * Drop memoized privilege lookups (after role/permission changes in the same request).
+     */
+    public function forget(): void
+    {
+        $this->superAdminRoleIdsCache = null;
+        $this->superAdminCache = [];
+        $this->heldPermissionIdsCache = [];
+    }
+
+    /**
+     * Preload super-admin status and held permissions for a batch of users (one query each).
+     *
+     * @param  iterable<int, mixed>  $users
+     */
+    public function preloadUsers(iterable $users): void
+    {
+        $keys = [];
+
+        foreach ($users as $user) {
+            if ($user !== null && $user->getKey() !== null) {
+                $keys[] = (string) $user->getKey();
+            }
+        }
+
+        $keys = array_values(array_unique($keys));
+
+        if ($keys === []) {
+            return;
+        }
+
+        $ids = $this->superAdminRoleIds();
+
+        $superAdminKeys = $ids === []
+            ? []
+            : DB::table('tardis_role_user')
+                ->whereIn('user_id', $keys)
+                ->whereIn('role_id', $ids)
+                ->pluck('user_id')
+                ->map(fn (mixed $id) => (string) $id)
+                ->all();
+
+        $superAdminLookup = array_flip($superAdminKeys);
+
+        foreach ($keys as $key) {
+            $this->superAdminCache[$key] = isset($superAdminLookup[$key]);
+        }
+
+        $rows = DB::table('tardis_role_user as ru')
+            ->join('tardis_permission_role as pr', 'pr.role_id', '=', 'ru.role_id')
+            ->whereIn('ru.user_id', $keys)
+            ->get(['ru.user_id', 'pr.permission_id']);
+
+        $permissions = array_fill_keys($keys, []);
+
+        foreach ($rows as $row) {
+            $permissions[(string) $row->user_id][] = (int) $row->permission_id;
+        }
+
+        foreach ($permissions as $key => $permissionIds) {
+            $this->heldPermissionIdsCache[$key] = $this->ids($permissionIds);
+        }
+    }
 
     /**
      * @return list<int>
      */
     public function superAdminRoleIds(): array
     {
+        if ($this->superAdminRoleIdsCache !== null) {
+            return $this->superAdminRoleIdsCache;
+        }
+
         $slugs = array_values(array_filter(array_map('strval', (array) config('tardis.authorization.super_admin_roles', []))));
 
         if ($slugs === []) {
-            return [];
+            return $this->superAdminRoleIdsCache = [];
         }
 
-        return array_map('intval', ModelResolver::role()::query()->whereIn('slug', $slugs)->pluck('id')->all());
+        return $this->superAdminRoleIdsCache = array_map('intval', ModelResolver::role()::query()->whereIn('slug', $slugs)->pluck('id')->all());
     }
 
     public function isSuperAdmin(mixed $user): bool
@@ -46,9 +123,15 @@ class PrivilegeGuard
             return false;
         }
 
+        $key = (string) $user->getKey();
+
+        if (array_key_exists($key, $this->superAdminCache)) {
+            return $this->superAdminCache[$key];
+        }
+
         $ids = $this->superAdminRoleIds();
 
-        return $ids !== [] && DB::table('tardis_role_user')
+        return $this->superAdminCache[$key] = $ids !== [] && DB::table('tardis_role_user')
             ->where('user_id', $user->getKey())
             ->whereIn('role_id', $ids)
             ->exists();
@@ -131,7 +214,13 @@ class PrivilegeGuard
      */
     protected function heldPermissionIds(mixed $user): array
     {
-        return $this->ids(DB::table('tardis_role_user as ru')
+        $key = (string) $user->getKey();
+
+        if (array_key_exists($key, $this->heldPermissionIdsCache)) {
+            return $this->heldPermissionIdsCache[$key];
+        }
+
+        return $this->heldPermissionIdsCache[$key] = $this->ids(DB::table('tardis_role_user as ru')
             ->join('tardis_permission_role as pr', 'pr.role_id', '=', 'ru.role_id')
             ->where('ru.user_id', $user->getKey())
             ->pluck('pr.permission_id')

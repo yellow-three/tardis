@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
 use Tardis\Models\ActivityLog;
 use Tardis\Support\ModelResolver;
+use Tardis\Support\SchemaState;
 
 class ActivityLogger
 {
@@ -70,7 +71,7 @@ class ActivityLogger
         }
 
         try {
-            if (Schema::hasTable(ActivityLog::TABLE)) {
+            if (app(SchemaState::class)->hasTable(ActivityLog::TABLE)) {
                 $this->log($type, $id, $action, oldValues: $old, newValues: $values);
             }
         } catch (\Throwable $e) {

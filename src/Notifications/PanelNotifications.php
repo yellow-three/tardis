@@ -6,9 +6,9 @@ namespace Tardis\Notifications;
 
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Schema;
 use Tardis\Models\PanelNotification;
 use Tardis\Support\SafeUrl;
+use Tardis\Support\SchemaState;
 
 /**
  * Messages for panel users, shown under the bell in the header:
@@ -99,6 +99,6 @@ class PanelNotifications
     /** Before `php artisan migrate` the bell is empty rather than broken. */
     protected function available(): bool
     {
-        return $this->available ??= Schema::hasTable(PanelNotification::TABLE);
+        return $this->available ??= app(SchemaState::class)->hasTable(PanelNotification::TABLE);
     }
 }

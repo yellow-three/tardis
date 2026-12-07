@@ -68,7 +68,8 @@ new #[Title('tardis::users.users')] #[Layout('tardis::layouts.admin')] class ext
         $model = $this->userModel();
         $query = $model::query()->orderBy((new $model)->getKeyName());
 
-        $columns = array_values(array_filter([$this->accounts()->column('email'), $this->accounts()->column('name')]));
+        $accounts = $this->accounts();
+        $columns = array_values(array_filter([$accounts->column('email'), $accounts->column('name')]));
 
         if ($this->search !== '' && $columns !== []) {
             $term = '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $this->search).'%';
@@ -89,11 +90,14 @@ new #[Title('tardis::users.users')] #[Layout('tardis::layouts.admin')] class ext
             ->groupBy('user_id')
             ->map(fn ($rows) => $rows->pluck('name')->all());
 
+        $guard = app(PrivilegeGuard::class);
+        $guard->preloadUsers($page->getCollection()->concat([auth()->user()])->filter());
+
         return $page->through(fn ($user) => [
             'id' => $user->getKey(),
-            ...$this->accounts()->describe($user),
+            ...$accounts->describe($user),
             'roles' => $roles->get($user->getKey(), []),
-            'manageable' => app(PrivilegeGuard::class)->mayManageUser(auth()->user(), $user),
+            'manageable' => $guard->mayManageUser(auth()->user(), $user),
             'self' => auth()->id() !== null && (string) auth()->id() === (string) $user->getKey(),
             'impersonable' => app(Impersonation::class)->mayImpersonate(auth()->user(), $user),
         ]);
@@ -166,6 +170,8 @@ new #[Title('tardis::users.users')] #[Layout('tardis::layouts.admin')] class ext
             }
         });
 
+        app(PrivilegeGuard::class)->forget();
+
         $slugs = fn (array $ids) => ModelResolver::role()::query()->whereIn('id', $ids)->orderBy('slug')->pluck('slug')->all();
         app(ActivityLogger::class)->audit('tardis.user_roles', 'roles_changed', [
             'user_id' => $user->getKey(),
@@ -231,6 +237,10 @@ new #[Title('tardis::users.users')] #[Layout('tardis::layouts.admin')] class ext
 
                 return $user;
             });
+
+            if ($roleIds !== []) {
+                app(PrivilegeGuard::class)->forget();
+            }
         } else {
             $this->accounts()->update($user, $data);
         }
@@ -270,6 +280,7 @@ new #[Title('tardis::users.users')] #[Layout('tardis::layouts.admin')] class ext
         }
 
         $this->accounts()->delete($user);
+        app(PrivilegeGuard::class)->forget();
         app(ActivityLogger::class)->audit('tardis.users', 'user_deleted', ['user_id' => $userId], $userId);
         session()->flash('message', __('tardis::users.user_deleted'));
     }

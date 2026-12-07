@@ -6,12 +6,12 @@ namespace Tardis\Bread;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Tardis\Bread\Livewire\ReadsBreadDefinition;
 use Tardis\Models\ActivityLog;
 use Tardis\Support\ModelResolver;
 use Tardis\Support\PanelUser;
+use Tardis\Support\SchemaState;
 
 /**
  * A record's revisions, read from the activity log the BREAD pages already
@@ -37,7 +37,7 @@ final class RecordHistory
      */
     public function entries(Model $record, array $only = [], int $limit = 50): Collection
     {
-        if (! Schema::hasTable(ActivityLog::TABLE)) {
+        if (! app(SchemaState::class)->hasTable(ActivityLog::TABLE)) {
             return collect();
         }
 
