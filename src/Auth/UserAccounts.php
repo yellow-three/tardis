@@ -146,9 +146,10 @@ final class UserAccounts
             $model = new ($this->model());
             $listing = Schema::connection($model->getConnectionName())->getColumnListing($model->getTable());
 
-            $this->columns = array_fill_keys($listing, true);
+            $this->columns = array_fill_keys(array_map('strtolower', $listing), true);
         }
 
-        return isset($this->columns[$column]);
+        // Schema::hasColumn() compares case-insensitively; keep that.
+        return isset($this->columns[strtolower($column)]);
     }
 }
