@@ -136,6 +136,25 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Maps
+    |--------------------------------------------------------------------------
+    |
+    | The optional map under a coordinates field. It stays off until a tile URL
+    | is configured: null means no map element and no request for Leaflet. The
+    | package serves Leaflet itself, so only the map tiles come from outside.
+    |
+    */
+    'maps' => [
+        // Tile URL template, e.g. 'https://tile.openstreetmap.org/{z}/{x}/{y}.png'.
+        // null (default) = no map: the coordinates field shows only its two inputs.
+        'tiles' => env('TARDIS_MAP_TILES'),
+        'attribution' => env('TARDIS_MAP_ATTRIBUTION', ''),
+        'center' => [41.0082, 28.9784], // used when the field is empty
+        'zoom' => 13,
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Localization / Translation Settings
     |--------------------------------------------------------------------------
     */

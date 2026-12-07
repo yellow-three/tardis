@@ -8,6 +8,7 @@ use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\Facades\Vite;
 use Tardis\Contracts\Plugins\Features\Provider\CSS;
 use Tardis\Contracts\Plugins\Features\Provider\JS;
+use Tardis\Formfields\FormfieldManager;
 use Tardis\Plugins\PluginManager;
 use Tardis\Settings\SettingsManager;
 use Tardis\Theme\ThemeManager;
@@ -252,9 +253,48 @@ class AssetManager
      */
     public function fileAssets(): array
     {
-        $all = [...$this->coreAssets(), ...$this->added, ...array_filter($this->pluginAssets('css'), fn ($i) => $i instanceof Asset), ...array_filter($this->pluginAssets('js'), fn ($i) => $i instanceof Asset)];
+        $all = [
+            ...$this->coreAssets(),
+            ...$this->added,
+            ...array_filter($this->pluginAssets('css'), fn ($i) => $i instanceof Asset),
+            ...array_filter($this->pluginAssets('js'), fn ($i) => $i instanceof Asset),
+            ...$this->formfieldAssets(),
+        ];
 
         return array_values(array_filter($all, fn (Asset $asset) => $asset->file !== null));
+    }
+
+    /**
+     * File assets a formfield type declares. The hash route is a separate
+     * request where no field was rendered, so these have to be discoverable
+     * from the type registry rather than from the page that wanted them.
+     *
+     * @return list<Asset>
+     */
+    private function formfieldAssets(): array
+    {
+        $manager = $this->app->make(FormfieldManager::class);
+        $assets = [];
+
+        foreach (array_keys($manager->types()) as $type) {
+            // A plugin type that cannot be built without a real field must not
+            // take the core stylesheet and script down with it.
+            try {
+                $declared = $manager->make((string) $type, '__tardis_asset_probe')->assets();
+            } catch (\Throwable $e) {
+                report($e);
+
+                continue;
+            }
+
+            foreach ($declared as $asset) {
+                if ($asset->file !== null) {
+                    $assets[] = $asset;
+                }
+            }
+        }
+
+        return $assets;
     }
 
     /** The registered file asset behind a hash and extension, or null. */
