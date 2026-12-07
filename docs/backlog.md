@@ -350,7 +350,7 @@ Ayrıntı ve kanıtlar: `docs/plans/2026-12-01-voyager-parity-audit.md`.
 | R73 | P2 | **`select` seçeneklerini model metodundan alma** (V1 `{alan}List()`) | Yalnızca sabit `options` | S |
 | R74 | P2 | **Ön yüz resim yardımcısı** `image()` / `thumbnail()` | ✅ Bitti: `ImageUrl` ile `tardis_image()`/`tardis_thumbnail()` (ve kısa `image()`/`thumbnail()`) eklendi; boşta varsayılan, mutlak/kök-göreli URL aynen, çoklu değer dizisinde ilk dolu metin, küçük resim yoksa orijinale düşer. | S |
 | R75 | P2 | **Medya ekranında etkileşimli kırpma** | Yalnızca tanımlı küçük resimler kırpılıyor | M |
-| R76 | P2 | **`DynamicInput`'u bağla ya da 2.0'da kaldır** | Sınıf var, kullanılmıyor | S |
+| 🟢 R76 | P2 | **`DynamicInput`'u bağla ya da 2.0'da kaldır** | ✅ Bitti: 1.1'de deprecated (oluşturunca uyarı loglar), 2.0'da yerine bir şey konmadan kaldırılacak | S |
 | R77 | P2 | **Koordinat alanında harita seçici** (varsayılanı dış servissiz) | İki sayı kutusu | M |
 
 ### Faz B — Doğrulama ve doküman
