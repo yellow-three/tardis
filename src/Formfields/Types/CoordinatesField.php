@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tardis\Formfields\Types;
 
+use Tardis\Assets\Asset;
 use Tardis\Formfields\Formfield;
 
 /**
@@ -12,6 +13,18 @@ use Tardis\Formfields\Formfield;
  */
 class CoordinatesField extends Formfield
 {
+    protected array $configurable = ['map'];
+
+    /** A definition may opt out of the configured map with `"map": false`. */
+    public bool $map = true;
+
+    public function mapEnabled(): bool
+    {
+        $tiles = config('tardis.maps.tiles');
+
+        return $this->map && is_string($tiles) && trim($tiles) !== '';
+    }
+
     public static function supportsTranslation(): bool
     {
         return false;
@@ -61,6 +74,52 @@ class CoordinatesField extends Formfield
     public function read(mixed $value): mixed
     {
         return $this->stringify($value);
+    }
+
+    /**
+     * Leaflet's stylesheet and script, only for a field that shows a map.
+     *
+     * @return array<int, Asset>
+     */
+    public function assets(): array
+    {
+        if (! $this->mapEnabled()) {
+            return [];
+        }
+
+        return [
+            Asset::file(self::leafletPath('leaflet.css')),
+            Asset::file(self::leafletPath('leaflet.js')),
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    protected function extraViewData(): array
+    {
+        if (! $this->mapEnabled()) {
+            return ['mapEnabled' => false];
+        }
+
+        $center = config('tardis.maps.center', [41.0082, 28.9784]);
+
+        if (! is_array($center) || count($center) < 2) {
+            $center = [41.0082, 28.9784];
+        }
+
+        return [
+            'mapEnabled' => true,
+            'mapTiles' => (string) config('tardis.maps.tiles'),
+            'mapAttribution' => (string) config('tardis.maps.attribution', ''),
+            'mapCenter' => [(float) $center[0], (float) $center[1]],
+            'mapZoom' => (int) config('tardis.maps.zoom', 13),
+        ];
+    }
+
+    private static function leafletPath(string $file): string
+    {
+        return dirname(__DIR__, 3).'/resources/compiled/leaflet/'.$file;
     }
 
     /**

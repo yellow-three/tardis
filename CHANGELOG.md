@@ -5,6 +5,7 @@ All notable changes to this package. The format follows [Keep a Changelog](https
 ## [Unreleased]
 
 ### Added
+- An optional Leaflet map picker under `coordinates` fields, off by default: set `tardis.maps.tiles` (and optionally `attribution`, `center`, `zoom`) to show it, click the map or type in the inputs to keep them in sync, and opt a field out with `"map": false`. Leaflet is served by the package itself, so no external request is made until a tile URL is configured (R77).
 - The media edit screen crops raster images interactively: drag a rectangle, move it or resize it from a corner, pick a free, 1:1, 4:3 or 16:9 ratio, and either save the crop as a new file or replace the original (which needs the delete ability). GIF is left out because GD would drop its animation (R75).
 - Front-end `image()` / `thumbnail()` helpers (and prefixed `tardis_image()` / `tardis_thumbnail()`) that resolve a stored image path to its disk URL, return a default for empty values, pass absolute/root-relative URLs through, and fall back to the original when a named thumbnail file is missing (R74).
 - A `select`, `select_multiple` or `radio` field takes its options from the BREAD model's public `{camelName}List()` method when one exists (Voyager's `statusList()`), replacing the static `options` with an array, a list of values or a `Collection`; the method is resolved once per request, so the form, validation, list/read labels, JSON API and CSV all agree, a field without the method is unchanged, and a throwing or unusable method logs a warning and keeps the static options (R73).
@@ -22,6 +23,7 @@ All notable changes to this package. The format follows [Keep a Changelog](https
 - `Tardis\Formfields\DynamicInput` (and its old name `Tardis\Classes\DynamicInput`) is deprecated: nothing in Tardis uses it, and it is removed in 2.0 with no replacement; constructing it logs a deprecation (R76).
 
 ### Fixed
+- File assets that a formfield type declares (such as the Leaflet files of a `coordinates` map) now resolve through the `tardis.assets` hash route even in a request where no field was rendered; an unknown hash still returns 404.
 - A sidebar item with children of its own still links to its own page: it is listed again as the first entry of its group. Before, the group heading had no link, so the page could only be reached by its address.
 - Children the menu builder hides no longer show in the sidebar.
 
