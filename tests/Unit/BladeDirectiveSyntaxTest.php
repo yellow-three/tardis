@@ -24,7 +24,7 @@ test('livewire and alpine view attributes have balanced brackets', function () {
         }
 
         foreach ($lines as $index => $line) {
-            $pattern = '/\b(wire:[^\s=]+|x-on:[^\s=]+|@click[^\s=]*)\s*=\s*"([^"]*)"/';
+            $pattern = '/(?<![\w:-])(wire:[^\s=]+|x-on:[^\s=]+|@click[^\s=]*)\s*=\s*"([^"]*)"/';
             if (! preg_match_all($pattern, $line, $matches, PREG_SET_ORDER)) {
                 continue;
             }
