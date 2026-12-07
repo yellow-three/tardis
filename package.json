@@ -4,13 +4,14 @@
     "type": "module",
     "scripts": {
         "dev": "vite",
-        "build": "vite build && vite build --config vite.js.config.js",
+        "build": "vite build && vite build --config vite.js.config.js && node vite-plugins/copy-leaflet.js",
         "preview": "vite preview"
     },
     "devDependencies": {
         "@tailwindcss/vite": "^4.1",
         "autoprefixer": "^10.4.20",
         "daisyui": "^5.0",
+        "leaflet": "^1.9.4",
         "playwright": "1.59.1",
         "tailwindcss": "^4.1",
         "vite": "^8.1"

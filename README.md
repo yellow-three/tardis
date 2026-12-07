@@ -280,6 +280,10 @@ The panel speaks English, Turkish, German, French, Spanish and Arabic. Arabic (a
 
 `tardis.assets.css` and `tardis.assets.js` take lists of URLs (`https://…` or root-relative `/…`) that load on every admin page after the package assets. Plugins can add inline CSS/JS through the `CSS` / `JS` provider contracts.
 
+## Coordinates maps
+
+A `coordinates` field stores one `"lat,lng"` column and is edited as two number inputs. Set `tardis.maps.tiles` (`TARDIS_MAP_TILES`) to a tile URL template such as `https://tile.openstreetmap.org/{z}/{x}/{y}.png` and an optional Leaflet map appears under them: clicking it or dragging the marker writes both inputs, and typing a valid latitude/longitude moves the marker. Leaflet itself is served by the package, so nothing is requested until a tile URL is configured; `tardis.maps.attribution`, `center` and `zoom` configure the map, and a field can opt out with `"map": false`. Leave `tardis.maps.tiles` null (the default) for the two inputs alone.
+
 ## JSON API
 
 Set `TARDIS_API=true` and every BREAD is also a JSON API under `/api/tardis` (`tardis.api.prefix`):

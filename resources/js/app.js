@@ -343,11 +343,195 @@
         };
     }
 
+    // ---------------------------------------------------- coordinates map --
+
+    // The field's Leaflet script is deferred and may arrive after Alpine starts
+    // (or after a wire:navigate), so init() waits for window.L instead of
+    // assuming it. Without Leaflet the two number inputs keep working.
+    function coordinatesMap(config) {
+        var options = config || {};
+        var poll = null;
+        var map = null;
+        var marker = null;
+        var editable = !options.disabled && !options.readonly;
+
+        return {
+            init: function () {
+                var component = this;
+                var attempts = 0;
+
+                // The map container is in the DOM before Alpine starts, but the
+                // x-ref of a child is registered after this element's init(), so
+                // the element is looked up by its data attribute instead.
+                var ready = function () {
+                    if (window.L) {
+                        component.build();
+
+                        return true;
+                    }
+
+                    return false;
+                };
+
+                if (ready()) {
+                    return;
+                }
+
+                poll = setInterval(function () {
+                    if (ready() || ++attempts >= 100) {
+                        clearInterval(poll);
+                        poll = null;
+                    }
+                }, 100);
+            },
+
+            destroy: function () {
+                clearInterval(poll);
+
+                if (map) {
+                    map.remove();
+                }
+
+                map = null;
+                marker = null;
+            },
+
+            find: function (name) {
+                return this.$el.querySelector('[data-tardis-coordinates-'+name+']');
+            },
+
+            build: function () {
+                var container = this.find('map');
+
+                if (!window.L || !container || map) {
+                    return;
+                }
+
+                var point = this.point();
+                var center = point || this.center();
+
+                map = window.L.map(container).setView(center, Number(options.zoom) || 13);
+
+                window.L.tileLayer(options.tiles, {
+                    attribution: options.attribution || '',
+                    maxZoom: 19,
+                }).addTo(map);
+
+                if (point) {
+                    this.place(point);
+                }
+
+                if (editable) {
+                    var component = this;
+
+                    map.on('click', function (event) {
+                        component.write(event.latlng.lat, event.latlng.lng);
+                    });
+                }
+
+                container.setAttribute('data-map-ready', 'true');
+            },
+
+            center: function () {
+                var center = options.center;
+
+                if (!Array.isArray(center) || center.length < 2) {
+                    return [41.0082, 28.9784];
+                }
+
+                return [Number(center[0]), Number(center[1])];
+            },
+
+            point: function () {
+                var latInput = this.find('lat');
+                var lngInput = this.find('lng');
+                var lat = this.number(latInput && latInput.value);
+                var lng = this.number(lngInput && lngInput.value);
+
+                return this.valid(lat, lng) ? [lat, lng] : null;
+            },
+
+            number: function (value) {
+                if (value === null || value === undefined || value === '') {
+                    return null;
+                }
+
+                var number = Number(value);
+
+                return isFinite(number) ? number : null;
+            },
+
+            valid: function (lat, lng) {
+                return lat !== null && lng !== null
+                    && lat >= -90 && lat <= 90
+                    && lng >= -180 && lng <= 180;
+            },
+
+            followInputs: function () {
+                var point = this.point();
+
+                if (map && point) {
+                    this.place(point);
+                }
+            },
+
+            place: function (point) {
+                if (!window.L) {
+                    return;
+                }
+
+                if (!marker) {
+                    var component = this;
+
+                    // A CSS marker, not Leaflet's image default: the package
+                    // serves no marker PNGs, and a real marker can be dragged.
+                    marker = window.L.marker(point, {
+                        draggable: editable,
+                        icon: window.L.divIcon({
+                            className: '',
+                            html: '<span class="block h-4 w-4 rounded-full border-2 border-white bg-primary shadow"></span>',
+                            iconSize: [16, 16],
+                            iconAnchor: [8, 8],
+                        }),
+                    }).addTo(map);
+
+                    if (editable) {
+                        marker.on('dragend', function () {
+                            var latlng = marker.getLatLng();
+
+                            component.write(latlng.lat, latlng.lng);
+                        });
+                    }
+                } else {
+                    marker.setLatLng(point);
+                }
+            },
+
+            write: function (lat, lng) {
+                if (!editable || !this.valid(lat, lng)) {
+                    return;
+                }
+
+                var roundedLat = Math.round(lat * 1e6) / 1e6;
+                var roundedLng = Math.round(lng * 1e6) / 1e6;
+
+                // Update the controls at once, then Livewire so the value is
+                // saved in the same "lat,lng" format the inputs already use.
+                this.find('lat').value = String(roundedLat);
+                this.find('lng').value = String(roundedLng);
+                this.place([roundedLat, roundedLng]);
+                this.$wire.set(options.model + '.lat', roundedLat);
+                this.$wire.set(options.model + '.lng', roundedLng);
+            },
+        };
+    }
+
     whenAlpine(function (Alpine) {
         Alpine.data('commandPalette', commandPalette);
         Alpine.store('theme', themeStore());
         Alpine.store('toasts', toastsStore());
         Alpine.data('builderLayout', builderLayout);
+        Alpine.data('tardisCoordinatesMap', coordinatesMap);
     });
 
     // Livewire components can raise a toast with $this->dispatch('tardis-toast', message: '...', type: 'success').

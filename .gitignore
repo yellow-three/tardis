@@ -29,6 +29,9 @@ Thumbs.db
 graphify-out
 resources/hot
 .opencode
+# Leaflet is copied here by `npm run build` and ships with the package, so it
+# must be committed even though the machine-wide gitignore drops vendor/ dirs.
+!resources/compiled/vendor/
 # playwright-cli QA artifacts
 /.playwright-cli
 # Voyager research: upstream doc clones + VitePress build output (~322 files, 3MB)
