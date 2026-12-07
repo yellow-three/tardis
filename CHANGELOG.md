@@ -5,6 +5,7 @@ All notable changes to this package. The format follows [Keep a Changelog](https
 ## [Unreleased]
 
 ### Added
+- `auth.two-factor` now requires every panel user to set up two-factor authentication before using the panel (it never turns the feature off).
 - An optional Leaflet map picker under `coordinates` fields, off by default: set `tardis.maps.tiles` (and optionally `attribution`, `center`, `zoom`) to show it, click the map or type in the inputs to keep them in sync, and opt a field out with `"map": false`. Leaflet is served by the package itself, so no external request is made until a tile URL is configured (R77).
 - The media edit screen crops raster images interactively: drag a rectangle, move it or resize it from a corner, pick a free, 1:1, 4:3 or 16:9 ratio, and either save the crop as a new file or replace the original (which needs the delete ability). GIF is left out because GD would drop its animation (R75).
 - Front-end `image()` / `thumbnail()` helpers (and prefixed `tardis_image()` / `tardis_thumbnail()`) that resolve a stored image path to its disk URL, return a default for empty values, pass absolute/root-relative URLs through, and fall back to the original when a named thumbnail file is missing (R74).
@@ -23,6 +24,7 @@ All notable changes to this package. The format follows [Keep a Changelog](https
 - `Tardis\Formfields\DynamicInput` (and its old name `Tardis\Classes\DynamicInput`) is deprecated: nothing in Tardis uses it, and it is removed in 2.0 with no replacement; constructing it logs a deprecation (R76).
 
 ### Fixed
+- Settings → auth values were saved but not used; sign-in/sign-out redirects (same-site paths only) and the minimum password length (never below 8) now follow them.
 - The Roles page edit button had a broken `wire:click` expression, so the edit dialog never opened and role permissions could not be changed from the panel (broken since 1.0.0); a new test checks every view's Livewire/Alpine expressions for unbalanced brackets.
 - Moving between panel pages with `wire:navigate` re-ran the core script, so the theme's system-preference listener and the toast listener piled up (a toast could show several times); the core script now runs once per full page load (R62).
 - File assets that a formfield type declares (such as the Leaflet files of a `coordinates` map) now resolve through the `tardis.assets` hash route even in a request where no field was rendered; an unknown hash still returns 404.

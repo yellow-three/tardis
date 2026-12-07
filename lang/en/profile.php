@@ -11,6 +11,7 @@ return [
     'saved' => 'Profile saved.',
     'two_factor' => 'Two-factor authentication',
     'two_factor_help' => 'After your password, signing in asks for a code from an authenticator app (Google Authenticator, 1Password, Authy…).',
+    'two_factor_required' => 'You must set up two-factor authentication before using the panel.',
     'two_factor_enable' => 'Turn on',
     'two_factor_scan' => 'Scan the QR code with your authenticator app, or type the key below into it, then enter the code it shows.',
     'two_factor_key' => 'Key:',

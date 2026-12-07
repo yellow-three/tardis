@@ -11,6 +11,7 @@ return [
     'saved' => 'Profil enregistré.',
     'two_factor' => 'Authentification à deux facteurs',
     'two_factor_help' => 'Après votre mot de passe, la connexion demande un code issu d\'une application d\'authentification (Google Authenticator, 1Password, Authy…).',
+    'two_factor_required' => 'Vous devez configurer l’authentification à deux facteurs avant d’utiliser le panneau.',
     'two_factor_enable' => 'Activer',
     'two_factor_scan' => 'Scannez le code QR avec votre application d\'authentification, ou saisissez-y la clé ci-dessous, puis entrez le code qu\'elle affiche.',
     'two_factor_key' => 'Clé :',

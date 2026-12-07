@@ -31,10 +31,12 @@ new #[Title('tardis::auth.reset_password')] #[Layout('tardis::layouts.auth')] cl
     {
         $this->status = null;
 
+        $min = app(\Tardis\Auth\AuthSettings::class)->passwordMinLength();
+
         $this->validate([
             'token' => 'required',
             'email' => 'required|email',
-            'password' => 'required|min:8',
+            'password' => "required|min:{$min}",
             'passwordConfirmation' => 'required|same:password',
         ], attributes: [
             'passwordConfirmation' => __('tardis::auth.confirm_password'),

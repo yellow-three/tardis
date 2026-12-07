@@ -11,6 +11,7 @@ return [
     'saved' => 'Perfil guardado.',
     'two_factor' => 'Autenticación en dos pasos',
     'two_factor_help' => 'Después de tu contraseña, el inicio de sesión pedirá un código de una aplicación de autenticación (Google Authenticator, 1Password, Authy…).',
+    'two_factor_required' => 'Debes configurar la autenticación en dos pasos antes de usar el panel.',
     'two_factor_enable' => 'Activar',
     'two_factor_scan' => 'Escanea el código QR con tu aplicación de autenticación, o introduce en ella la clave de abajo, y luego escribe el código que muestre.',
     'two_factor_key' => 'Clave:',

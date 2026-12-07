@@ -6,6 +6,7 @@ namespace Tardis\Http\Controllers;
 
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Tardis\Auth\AuthSettings;
 use Tardis\Bread\ActivityLogger;
 use Tardis\Plugins\PluginManager;
 
@@ -33,6 +34,6 @@ class LogoutController
             $request->session()->regenerateToken();
         }
 
-        return redirect()->route('tardis.login');
+        return redirect()->to(app(AuthSettings::class)->redirectAfterLogout());
     }
 }

@@ -11,6 +11,7 @@ return [
     'saved' => 'Profil kaydedildi.',
     'two_factor' => 'İki adımlı doğrulama',
     'two_factor_help' => 'Girişte parolanızdan sonra bir doğrulama uygulamasındaki kod istenir (Google Authenticator, 1Password, Authy…).',
+    'two_factor_required' => 'Panele devam etmeden önce iki adımlı doğrulamayı kurmalısınız.',
     'two_factor_enable' => 'Aç',
     'two_factor_scan' => 'QR kodunu doğrulama uygulamanızla okutun ya da aşağıdaki anahtarı uygulamaya girin, sonra gösterdiği kodu yazın.',
     'two_factor_key' => 'Anahtar:',

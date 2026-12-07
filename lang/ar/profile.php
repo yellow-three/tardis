@@ -11,6 +11,7 @@ return [
     'saved' => 'تم حفظ الملف الشخصي.',
     'two_factor' => 'المصادقة الثنائية',
     'two_factor_help' => 'بعد كلمة المرور، يطلب تسجيل الدخول رمزًا من تطبيق مصادقة (Google Authenticator أو 1Password أو Authy…).',
+    'two_factor_required' => 'يجب عليك إعداد المصادقة الثنائية قبل استخدام اللوحة.',
     'two_factor_enable' => 'تفعيل',
     'two_factor_scan' => 'امسح رمز QR بتطبيق المصادقة، أو اكتب المفتاح أدناه فيه، ثم أدخل الرمز الذي يعرضه.',
     'two_factor_key' => 'المفتاح:',
