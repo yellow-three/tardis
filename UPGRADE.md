@@ -314,3 +314,7 @@ A BREAD override route is named after the new action name (`tardis.bread.create.
 - **Media uploads replace quotes, angle brackets and backticks in file names** with `-`; renaming a file to such a name is refused.
 - **A manager who is not a super administrator gets 403** when opening a super administrator in the users screen, editing the super-admin role, or deleting a core permission.
 - **Custom authentication plugins:** the login page now signs out and finishes two-factor on the plugin's own guard (`AuthenticationPlugin::guard()`).
+
+## Deprecated in 1.1, removed in 2.0
+
+- `Tardis\Formfields\DynamicInput` (old name `Tardis\Classes\DynamicInput`) is deprecated: nothing in Tardis uses it, and it is removed in 2.0 with no replacement. Constructing it logs an `E_USER_DEPRECATED` notice. If your application still needs it, copy the class into your own codebase before upgrading to 2.0.
