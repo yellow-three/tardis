@@ -30,6 +30,8 @@ Read the report, then run it without `--dry-run`. `--only=bread,menus,settings,r
 
 **Several values.** `multiple_images` becomes a `media_picker` field limited to images, and `multiple_checkbox` becomes `select_multiple` with its options. Voyager stores both as JSON text, so add an `array` cast for each of those columns on the model (also for a native `select_multiple`). Without the cast the edit form treats the whole JSON string as one value and saving writes a list into a text column. The report names every field that needs it; the model is not changed for you.
 
+**Options from the model.** A `select`, `select_multiple` or `radio` field keeps using the imported static `options`, unless the model still has Voyager's `{field}List()` method (`post_status` → `postStatusList()`). Tardis calls it automatically and uses its array, list or `Collection` everywhere (form, validation, list/read labels, API, CSV), so the methods can stay as they are.
+
 **Unmapped items.** The report lists everything that has no Tardis equivalent:
 
 | Voyager | In Tardis |
