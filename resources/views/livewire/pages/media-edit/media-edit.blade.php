@@ -50,7 +50,7 @@
                 <div class="card-body space-y-4">
                     @if($media->isImage())
                         <div class="flex justify-center">
-                            <img src="{{ $media->url }}" alt="{{ $media->alt_text }}" class="max-h-64 rounded border border-base-300" />
+                            <img src="{{ $media->url }}?v={{ $media->updated_at?->getTimestamp() }}" alt="{{ $media->alt_text }}" class="max-h-64 rounded border border-base-300" />
                         </div>
                     @endif
 
@@ -69,4 +69,12 @@
             </div>
         </div>
     </form>
+
+    @if($canCrop)
+        @include('tardis::livewire.pages.media-edit.media-edit-crop', ['media' => $media])
+    @endif
+
+    @error('crop')
+        <div class="alert alert-error mt-4">{{ $message }}</div>
+    @enderror
 </div>

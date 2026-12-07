@@ -1,3 +1,5 @@
+import imageCrop from './image-crop.js';
+
 /**
  * Tardis core script.
  *
@@ -345,6 +347,7 @@
 
     whenAlpine(function (Alpine) {
         Alpine.data('commandPalette', commandPalette);
+        Alpine.data('tardisImageCrop', imageCrop);
         Alpine.store('theme', themeStore());
         Alpine.store('toasts', toastsStore());
         Alpine.data('builderLayout', builderLayout);
