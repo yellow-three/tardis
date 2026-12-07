@@ -96,7 +96,7 @@ test('development mode loads the Vite client and the sources, the script as a cl
         expect($styles)->toContain('<script type="module" src="https://tardis.test:5173/@vite/client"></script>')
             ->toContain('<link rel="stylesheet" href="https://tardis.test:5173/resources/css/app.css">')
             ->not->toContain('/_assets/')
-            ->and($scripts)->toContain('<script src="https://tardis.test:5173/resources/js/app.js"></script>')
+            ->and($scripts)->toContain('<script src="https://tardis.test:5173/resources/js/app.js" data-navigate-once></script>')
             ->not->toContain('type="module"');
     } finally {
         $previous === null ? @unlink($hotPath) : file_put_contents($hotPath, $previous);
@@ -112,7 +112,7 @@ test('the core assets are served from the package, with nothing published', func
     [$css, $js] = $manager->coreAssets();
 
     expect($styles)->toContain('/_assets/'.$css->hash().'.css')->not->toContain('vendor/tardis')
-        ->and($scripts)->toContain('<script src="'.route('tardis.assets', ['hash' => $js->hash(), 'extension' => 'js']).'"></script>')
+        ->and($scripts)->toContain('<script src="'.route('tardis.assets', ['hash' => $js->hash(), 'extension' => 'js']).'" data-navigate-once></script>')
         ->and($manager->findByHash((string) $css->hash(), 'css'))->not->toBeNull()
         ->and($manager->findByHash((string) $js->hash(), 'js'))->not->toBeNull();
 });
@@ -157,4 +157,49 @@ test('custom CSS from the appearance settings is injected and cannot close its s
     $html = app(AssetManager::class)->styles();
 
     expect($html)->toContain('id="tardis-custom-css"')->toContain('body{color:red}')->not->toContain('</style><script>');
+});
+
+test('the core script carries data-navigate-once in production and dev mode', function () {
+    $hotPath = AssetManager::packageHotPath();
+    $previous = is_file($hotPath) ? file_get_contents($hotPath) : null;
+    @unlink($hotPath);
+
+    try {
+        $prod = (new AssetManager(app()))->scripts();
+        expect($prod)->toMatch('/<script[^>]*src="[^"]*\/_assets\/[^"]+\.js"[^>]*data-navigate-once[^>]*><\/script>/');
+
+        request()->attributes->remove('tardis.assets.rendered.scripts');
+        file_put_contents($hotPath, 'https://tardis.test:5173');
+        $dev = (new AssetManager(app()))->scripts();
+        expect($dev)->toContain('<script src="https://tardis.test:5173/resources/js/app.js" data-navigate-once></script>');
+    } finally {
+        $previous === null ? @unlink($hotPath) : file_put_contents($hotPath, $previous);
+    }
+});
+
+test('plugin and host scripts do not carry data-navigate-once', function () {
+    $hotPath = AssetManager::packageHotPath();
+    @unlink($hotPath);
+
+    config()->set('tardis.assets.js', ['/vendor/host/extra.js']);
+
+    $pluginManager = app(PluginManager::class);
+    $jsPlugin = new class implements JS
+    {
+        public function provideJS(): string
+        {
+            return 'console.log("plugin-once");';
+        }
+    };
+
+    $pluginManager->register('test-js-once', $jsPlugin::class);
+    $pluginManager->enable('test-js-once');
+
+    $scripts = app(AssetManager::class)->scripts();
+
+    expect($scripts)->toContain('data-navigate-once')
+        ->and($scripts)->toContain('<script src="/vendor/host/extra.js" defer></script>')
+        ->and($scripts)->not->toContain('extra.js" defer data-navigate-once')
+        ->and($scripts)->toMatch('/<script[^>]*>console\.log\("plugin-once"\);<\/script>/')
+        ->and($scripts)->not->toMatch('/<script[^>]*data-navigate-once[^>]*>console\.log\("plugin-once"\);<\/script>/');
 });

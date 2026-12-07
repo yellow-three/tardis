@@ -168,14 +168,18 @@ class AssetManager
      * A classic script in development too: the source has no imports, so Vite
      * serves it as it is, and it runs at the same point as the build does
      * (ahead of Livewire) instead of deferred like a module.
+     *
+     * data-navigate-once tells Livewire's wire:navigate to run the script on
+     * the first full page load only, not again when it swaps the body on SPA
+     * hops — otherwise the IIFE's listeners (theme, toasts) pile up per page.
      */
     private function coreScript(): string
     {
         if ($this->isViteDevMode()) {
-            return '<script src="'.e($this->viteDevUrl().'/resources/js/app.js').'"></script>'.PHP_EOL;
+            return '<script src="'.e($this->viteDevUrl().'/resources/js/app.js').'" data-navigate-once></script>'.PHP_EOL;
         }
 
-        return $this->render($this->coreAssets()[1]);
+        return $this->render($this->coreAssets()[1], navigateOnce: true);
     }
 
     /**
@@ -329,13 +333,15 @@ class AssetManager
         return array_values(array_filter($this->added, fn (Asset $asset) => $asset->type === $type));
     }
 
-    private function render(Asset $asset): string
+    private function render(Asset $asset, bool $navigateOnce = false): string
     {
+        $once = $navigateOnce ? ' data-navigate-once' : '';
+
         if ($asset->inline !== null) {
             // An inline block must not be able to close its own element.
             $body = str_ireplace(['</style', '</script'], ['<\\/style', '<\\/script'], $asset->inline);
 
-            return ($asset->type === 'css' ? '<style'.$this->nonceAttribute().'>'.$body.'</style>' : '<script'.$this->nonceAttribute().'>'.$body.'</script>').PHP_EOL;
+            return ($asset->type === 'css' ? '<style'.$this->nonceAttribute().'>'.$body.'</style>' : '<script'.$this->nonceAttribute().$once.'>'.$body.'</script>').PHP_EOL;
         }
 
         if ($asset->file !== null) {
@@ -349,7 +355,7 @@ class AssetManager
 
             return $asset->type === 'css'
                 ? '<link rel="stylesheet" href="'.e($url).'">'.PHP_EOL
-                : '<script src="'.e($url).'"'.($asset->defer ? ' defer' : '').'></script>'.PHP_EOL;
+                : '<script src="'.e($url).'"'.($asset->defer ? ' defer' : '').$once.'></script>'.PHP_EOL;
         }
 
         if ($asset->url === null || ! $this->isSafeUrl($asset->url)) {
@@ -360,7 +366,7 @@ class AssetManager
             return '<link rel="stylesheet" href="'.e($asset->url).'"'.$this->integrityAttributes($asset).'>'.PHP_EOL;
         }
 
-        return '<script src="'.e($asset->url).'"'.($asset->defer ? ' defer' : '').$this->integrityAttributes($asset).'></script>'.PHP_EOL;
+        return '<script src="'.e($asset->url).'"'.($asset->defer ? ' defer' : '').$this->integrityAttributes($asset).$once.'></script>'.PHP_EOL;
     }
 
     private function isSafeUrl(string $url): bool

@@ -6,10 +6,8 @@ declare(strict_types=1);
  * R62 (theme store verification): `resources/js/app.js` registers the theme
  * store once via `whenAlpine()` (`Alpine.store('theme', themeStore())`), and
  * `init()` adds a single `matchMedia('(prefers-color-scheme: dark)')` change
- * listener. The script is loaded in the layout head and `wire:navigate` swaps
- * the body without re-executing head scripts, so `init()` is not expected to
- * run again on SPA navigations. No `livewire:navigated` hook re-registers the
- * store.
+ * listener. The script is loaded at the end of the layout body and
+ * `wire:navigate` would re-execute body scripts on every SPA hop.
  *
  * There is no pre-load hook exposed by pest-plugin-browser's fluent visit()
  * API, so this test waits for the theme store to initialize after the first
@@ -18,12 +16,11 @@ declare(strict_types=1);
  * subsequent wire:navigate hops. The count must stay at 0 (no new additions)
  * across 10+ sidebar navigations.
  *
- * Measurement (this worktree, 2026-12-07): the count GROWS by 1 per
- * wire:navigate hop (12 hops => 12). The stack is
- * `Proxy.init (app.js theme store) <- Alpine.store()` on every navigation, so
- * Alpine/Livewire re-initializes the store during wire:navigate even though the
- * script itself is not re-executed. The assertion is intentionally kept strict
- * (expects 0) so CI surfaces the pile-up; the maintainer decides the fix.
+ * Finding (2026-12-07): the count grew by 1 per wire:navigate hop (12 hops =>
+ * 12) because the core script re-ran on each body swap and re-registered the
+ * theme/toast listeners. Fixed by marking the core script `data-navigate-once`
+ * and guarding the IIFE with `window.__tardisCore` so it only runs once per
+ * full page load.
  */
 
 use Illuminate\Support\Facades\File;
@@ -127,12 +124,20 @@ test('the theme matchMedia listener does not pile up across wire:navigate hops',
     // No new matchMedia change listener was added during any navigation.
     $page->assertScript('window.__tardisThemeListeners', 0);
 
+    // A toast dispatched after the hops must render exactly once (the
+    // tardis-toast listener must not have been registered again per hop).
+    $page->script("() => window.dispatchEvent(new CustomEvent('tardis-toast', {detail: {message: 'r62-once', type: 'info'}}))");
+    $page->assertSee('r62-once')
+        ->assertScript("() => Array.from(document.querySelectorAll('[role=\"status\"] span')).filter((el) => el.textContent.trim() === 'r62-once').length", 1);
+
     // The theme toggle still works after the navigations.
+    $page->script("() => window.Alpine.store('theme').setMode('light')");
     $before = $page->script("() => document.documentElement.getAttribute('data-theme')");
     $page->script("() => window.Alpine.store('theme').toggle()");
     $after = $page->script("() => document.documentElement.getAttribute('data-theme')");
 
-    expect($after)->not->toBe($before)
+    expect($before)->toBe('tardis-light')
+        ->and($after)->not->toBe($before)
         ->and($after)->toBeIn(['tardis-dark', 'tardis-light']);
 
     $page->assertNoJavaScriptErrors();

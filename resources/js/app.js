@@ -14,6 +14,13 @@ import imageCrop from './image-crop.js';
 (function () {
     'use strict';
 
+    // wire:navigate can re-execute body scripts; run the core only once so
+    // theme/toast listeners and Alpine registrations do not pile up per hop.
+    if (window.__tardisCore === true) {
+        return;
+    }
+    window.__tardisCore = true;
+
     var boot = readBoot();
     // Kept for plugins written against 0.1, which read the global directly.
     window.__TARDIS__ = boot;
