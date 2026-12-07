@@ -103,6 +103,7 @@
     </div>
 
     @if ($showUserModal)
+        @php($accounts = app(\Tardis\Auth\UserAccounts::class))
         <div class="modal modal-open" role="dialog" aria-modal="true" aria-labelledby="user-form-title">
             <form wire:submit="saveUser" class="modal-box">
                 <h3 id="user-form-title" class="text-lg font-bold">{{ $formUserId === null ? __('tardis::users.new_user') : __('tardis::users.edit_user') }}</h3>
@@ -113,7 +114,7 @@
 
                 <div class="mt-4 space-y-3">
                     @foreach (['name' => 'text', 'email' => 'email'] as $fieldName => $inputType)
-                        @if (app(\Tardis\Auth\UserAccounts::class)->column($fieldName) !== null)
+                        @if ($accounts->column($fieldName) !== null)
                             <label class="flex w-full flex-col gap-1">
                                 <span class="text-sm font-medium">{{ __('tardis::users.'.$fieldName) }}</span>
                                 <input type="{{ $inputType }}" wire:model="userForm.{{ $fieldName }}" class="input w-full" autocomplete="off" />
@@ -122,7 +123,7 @@
                         @endif
                     @endforeach
 
-                    @if (app(\Tardis\Auth\UserAccounts::class)->column('password') !== null)
+                    @if ($accounts->column('password') !== null)
                         <label class="flex w-full flex-col gap-1">
                             <span class="text-sm font-medium">{{ __('tardis::users.password') }}</span>
                             <input type="password" wire:model="userForm.password" class="input w-full" autocomplete="new-password" />

@@ -19,8 +19,8 @@ use Illuminate\Validation\Rule;
  */
 final class UserAccounts
 {
-    /** @var array<string, bool> */
-    private array $columnCache = [];
+    /** @var array<string, true>|null column names present on the users table, keyed for lookup */
+    private ?array $columns = null;
 
     /** @return class-string<Model> */
     public function model(): string
@@ -142,8 +142,13 @@ final class UserAccounts
 
     private function hasColumn(string $column): bool
     {
-        $model = new ($this->model());
+        if ($this->columns === null) {
+            $model = new ($this->model());
+            $listing = Schema::connection($model->getConnectionName())->getColumnListing($model->getTable());
 
-        return $this->columnCache[$column] ??= Schema::connection($model->getConnectionName())->hasColumn($model->getTable(), $column);
+            $this->columns = array_fill_keys($listing, true);
+        }
+
+        return isset($this->columns[$column]);
     }
 }

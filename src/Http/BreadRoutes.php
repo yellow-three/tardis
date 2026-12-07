@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tardis\Http;
 
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
 use Tardis\Bread\BreadDefinition;
@@ -98,7 +99,14 @@ final class BreadRoutes
             return app(BreadManager::class)->all()
                 ->filter(function (BreadDefinition $definition, string $slug) {
                     if (ReservedSlugs::has($slug)) {
-                        Log::warning('Skipping routes for a BREAD with a reserved slug.', ['slug' => $slug]);
+                        try {
+                            if (Cache::add('tardis.reserved-slug-warned.'.$slug, true, now()->addDay())) {
+                                Log::warning('Skipping routes for a BREAD with a reserved slug.', ['slug' => $slug]);
+                            }
+                        } catch (\Throwable) {
+                            // A broken cache store must never break route registration.
+                            Log::warning('Skipping routes for a BREAD with a reserved slug.', ['slug' => $slug]);
+                        }
 
                         return false;
                     }

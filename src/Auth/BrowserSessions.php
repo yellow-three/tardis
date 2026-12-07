@@ -10,6 +10,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
+use Tardis\Support\SchemaState;
 
 /**
  * A user's open sessions, and signing them out everywhere else.
@@ -22,7 +23,7 @@ final class BrowserSessions
 {
     public function available(): bool
     {
-        return config('session.driver') === 'database' && Schema::hasTable($this->table());
+        return config('session.driver') === 'database' && app(SchemaState::class)->hasTable($this->table());
     }
 
     /**

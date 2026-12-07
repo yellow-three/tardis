@@ -19,6 +19,9 @@ All notable changes to this package. The format follows [Keep a Changelog](https
 - The menu builder re-orders sidebar items by dragging them by a handle, and places an item under another one by dropping it there, one level deep. A parent list and the arrow buttons do the same without dragging. The choice is stored as `parent` in `storage/tardis/menus.json` (R58).
 - The role permission editor lists dashboard widgets under each permission (including widgets hidden by the layout), shows widgets tied to unknown permissions, and notes widgets visible to every role (R61).
 
+### Changed
+- Fewer database queries per panel request (table checks read once per request, the Users page no longer queries per row, BREAD list reads its computed fields once) and the reserved-slug warning is logged once a day instead of on every request.
+
 ### Deprecated
 - `Tardis\Formfields\DynamicInput` (and its old name `Tardis\Classes\DynamicInput`) is deprecated: nothing in Tardis uses it, and it is removed in 2.0 with no replacement; constructing it logs a deprecation (R76).
 

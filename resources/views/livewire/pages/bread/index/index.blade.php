@@ -161,6 +161,9 @@
                 @endif
                 @error('selected') <div class="alert alert-warning mx-4 my-2 text-sm" role="alert">{{ $message }}</div> @enderror
 
+                @php($fields = $this->layoutFields ?? $this->visibleFields)
+                @php($inlineFields = $this->inlineFields)
+                @php($formfields = $this->formfields)
                 <table class="table table-zebra">
                     <thead>
                         <tr>
@@ -170,7 +173,7 @@
                                     <input type="checkbox" wire:click="togglePage" @checked($pageChecked) class="checkbox checkbox-sm" aria-label="{{ __('tardis::bread.select_page') }}" />
                                 </th>
                             @endif
-                            @foreach (($this->layoutFields ?? $this->visibleFields) as $field)
+                            @foreach ($fields as $field)
                                 @php($fieldName = (string) ($field['name'] ?? ''))
                                 @php($sortable = in_array($fieldName, $this->query()->orderable(), true))
                                 @php($searchable = in_array($fieldName, $this->searchableColumns, true))
@@ -207,7 +210,7 @@
                                 @if ($bulkActions->isNotEmpty())
                                     <td><input type="checkbox" wire:model.live="selected" value="{{ $row->getKey() }}" class="checkbox checkbox-sm" aria-label="{{ __('tardis::bread.select') }}" /></td>
                                 @endif
-                                @foreach (($this->layoutFields ?? $this->visibleFields) as $field)
+                                @foreach ($fields as $field)
                                     @php($fieldName = $field['name'] ?? '')
                                     @php($isRelation = \Tardis\Bread\BreadQuery::showsRelation($field))
                                     <td>
@@ -232,7 +235,7 @@
                                             @endif
                                         @else
                                             @php($value = data_get($row, $field['accessor'] ?? $fieldName))
-                                            @if (isset($this->inlineFields[$fieldName]) && empty($field['accessor']))
+                                            @if (isset($inlineFields[$fieldName]) && empty($field['accessor']))
                                                 @php($inlineKey = $row->getKey())
                                                 @php($inlineShown = $value ?? '-')
                                                 @php($inlineType = ($field['type'] ?? 'text') === 'number' ? 'number' : 'text')
@@ -250,7 +253,7 @@
                                                 @else
                                                     {{ $listCell->text }}
                                                 @endif
-                                            @elseif ($browseField = ($this->formfields[$fieldName] ?? null))
+                                            @elseif ($browseField = ($formfields[$fieldName] ?? null))
                                                 @php($listCell = \Tardis\Bread\ListCell::make(\Tardis\Formfields\Formfield::text($browseField->browse($value)), $field))
                                                 @if ($listCell->title !== null)
                                                     <span title="{{ $listCell->title }}">{{ $listCell->text ?? '-' }}</span>
