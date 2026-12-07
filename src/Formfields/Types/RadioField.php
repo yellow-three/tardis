@@ -4,20 +4,14 @@ declare(strict_types=1);
 
 namespace Tardis\Formfields\Types;
 
+use Tardis\Formfields\Concerns\HasOptions;
 use Tardis\Formfields\Formfield;
 
 class RadioField extends Formfield
 {
+    use HasOptions;
+
     protected array $configurable = ['options'];
-
-    public array $options = [];
-
-    public function options(array $options = []): self
-    {
-        $this->options = $options;
-
-        return $this;
-    }
 
     public function type(): string
     {

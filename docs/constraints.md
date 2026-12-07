@@ -8,7 +8,7 @@ Bu dosya **kalıcı** (silinmeyen) kısıtları ve API/davranış gerçeklerini 
 
 ## BREAD — alan tipleri `FormfieldManager` kayıt defterinden doğrulanır
 
-BREAD tanımındaki her `type`, `FormfieldManager::assertRegistered()` ile kontrol edilir (JSON kaynak hem okurken hem yazarken). Kayıt defteri tek liste: yerleşik 27 tip + `registerType()` ile eklenenler; `image`, `email`, `simple_array` gibi dedektör adları `normalize()` ile kayıtlı tiplere eşlenir. Eski `FieldType` enum'u kaldırıldı.
+BREAD tanımındaki her `type`, `FormfieldManager::assertRegistered()` ile kontrol edilir (JSON kaynak hem okurken hem yazarken). Kayıt defteri tek liste: yerleşik 30 tip + `registerType()` ile eklenenler; `image`, `email`, `simple_array` gibi dedektör adları `normalize()` ile kayıtlı tiplere eşlenir. Eski `FieldType` enum'u kaldırıldı.
 
 **Sonuç**: Yeni bir alan tipi yalnızca `registerType()` ile eklenir ve BREAD tanımlarında hemen kullanılabilir — iki liste elle eşit tutulmaz. Create/edit sayfaları alanı `Formfield::render()` view'ından çizer, bu yüzden özel tip formda da görünür. `tests/Unit/FormfieldRegistryTest.php` her kayıtlı tipin örneklenebilir bir `Formfield` ve var olan bir view'a sahip olmasını pinler.
 

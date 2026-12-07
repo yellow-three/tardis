@@ -30,6 +30,8 @@ Read the report, then run it without `--dry-run`. `--only=bread,menus,settings,r
 
 **Several values.** `multiple_images` becomes a `media_picker` field limited to images, and `multiple_checkbox` becomes `select_multiple` with its options. Voyager stores both as JSON text, so add an `array` cast for each of those columns on the model (also for a native `select_multiple`). Without the cast the edit form treats the whole JSON string as one value and saving writes a list into a text column. The report names every field that needs it; the model is not changed for you.
 
+**Options from the model.** A `select`, `select_multiple` or `radio` field keeps using the imported static `options`, unless the model still has Voyager's `{field}List()` method (`post_status` → `postStatusList()`). Tardis calls it automatically and uses its array, list or `Collection` everywhere (form, validation, list/read labels, API, CSV), so the methods can stay as they are.
+
 **Unmapped items.** The report lists everything that has no Tardis equivalent:
 
 | Voyager | In Tardis |
@@ -50,8 +52,8 @@ Read the report, then run it without `--dry-run`. `--only=bread,menus,settings,r
 | `setting('site.title')` | `setting('site.title')` (or `tardis_setting()`), same `group.key` |
 | `menu('main')` (HTML) | `<x-tardis::site-menu name="main" />` |
 | `menu('main', '_json')` | `menu('main')`: the items as a tree |
-| `Voyager::image($path)` | `Storage::disk('public')->url($path)` |
-| thumbnail `Voyager::image($post->getThumbnail($post->image, 'small'))` | `Storage::disk('public')->url(\Tardis\Formfields\Types\ImageField::thumbnailPath($post->image, 'small'))` |
+| `Voyager::image($path)` | `image($path)` (or `tardis_image()`) |
+| thumbnail `Voyager::image($post->getThumbnail($post->image, 'small'))` | `thumbnail($post->image, 'small')` (falls back to the original when the thumbnail is missing) |
 | `Voyager::can('browse_posts')` | `app(\Tardis\Auth\BreadAuthorization::class)->allows('browse', 'posts')` |
 | `TCG\Voyager\Traits\Translatable` | a field with `"translatable": true` stores a locale map in the column; read it with `\Tardis\Support\Translation::value($post->title)` |
 | `voyager.*` route names | `tardis.*`: `tardis.bread.index` (with `slug`), `tardis.bread.edit`, `tardis.dashboard` |
