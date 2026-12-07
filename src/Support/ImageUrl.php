@@ -6,6 +6,7 @@ namespace Tardis\Support;
 
 use Illuminate\Support\Facades\Storage;
 use Tardis\Formfields\Types\ImageField;
+use Tardis\Media\MediaSettings;
 
 /**
  * Resolves a stored image path to a public URL. Used by the front-end image
@@ -86,6 +87,14 @@ final class ImageUrl
 
     private static function disk(?string $disk): string
     {
-        return $disk ?? config('tardis.media.disk', 'public');
+        if ($disk !== null) {
+            return $disk;
+        }
+
+        try {
+            return app(MediaSettings::class)->disk();
+        } catch (\Throwable) {
+            return (string) config('tardis.media.disk', 'public');
+        }
     }
 }

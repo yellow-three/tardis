@@ -26,6 +26,8 @@ class MediaManager
 
     protected string $basePath;
 
+    protected MediaSettings $mediaSettings;
+
     /** Thumbnails live here, keyed by media id, outside the browsable folder. */
     public const THUMBNAIL_ROOT = '.tardis-thumbnails';
 
@@ -33,8 +35,9 @@ class MediaManager
 
     public function __construct()
     {
-        $this->disk = config('tardis.media.disk', 'public');
-        $this->basePath = config('tardis.media.path', 'media');
+        $this->mediaSettings = app(MediaSettings::class);
+        $this->disk = $this->mediaSettings->disk();
+        $this->basePath = $this->mediaSettings->path();
     }
 
     public function upload(
@@ -405,17 +408,14 @@ class MediaManager
     }
 
     /**
-     * Extensions a stored file may end in (tardis.media.allowed_mimes), lower
-     * case. An empty list means the host turned the restriction off.
+     * Extensions a stored file may end in, lower case. An empty list means the
+     * host turned the restriction off.
      *
      * @return list<string>
      */
     public function allowedExtensions(): array
     {
-        return array_values(array_unique(array_filter(array_map(
-            fn ($extension) => strtolower(ltrim(trim((string) $extension), '.')),
-            (array) config('tardis.media.allowed_mimes', []),
-        ))));
+        return $this->mediaSettings->allowedExtensions();
     }
 
     public function isAllowedFileName(string $name): bool
